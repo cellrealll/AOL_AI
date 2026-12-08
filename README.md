@@ -1,33 +1,47 @@
 # AIR
 
-Mobile React JS prototype based on the supplied flood safety app reference, rebranded as AIR. Built with React, Vite, and Lucide icons.
+Flood prediction app for Indonesia, organized into three parts:
 
-The app always uses a phone layout: a centered 390 × 844 px phone frame on larger screens, and a full-screen view on phones. It uses a pastel blue palette, rounded white cards, and persistent Home / Map / Alert / Profile navigation.
-
-## Run locally
-
-```sh
-npm install
-npm run dev
+```text
+frontend/   React + Vite app, styles, and public assets
+backend/    FastAPI service that runs the AI models on live data
+AI/         Trained models (XGBoost / Random Forest .joblib files)
+archive/    Preserved differences from the former nested project copy
 ```
 
-On Windows PowerShell with restricted script execution, use `npm.cmd install` and `npm.cmd run dev`.
+The app shows live weather, river flow and flood risk for your current device location. Risk comes from the XGBoost river-discharge model in `AI/`, which runs on live Open-Meteo weather and GloFAS river data. See [backend/README.md](backend/README.md) for how the models are used, their measured accuracy and their limitations.
 
-## Production build
+## Run the app
+
+After installing the dependencies below, start both services from the repository root with:
 
 ```sh
-npm run build
-npm run preview
+node dev.mjs
 ```
 
-## Features
+Open http://localhost:5174. The launcher waits for the backend before starting the frontend, reuses an existing AIR backend, and stops services it started when you press Ctrl+C. If port 5174 is already occupied, stop the previous frontend first.
 
-- Responsive overview with weather, flood risk, water levels, and forecast chart
-- Seven-day forecast and daily detail dialogs
-- Illustrated shelter map, route toggle, and simulated rain radar
-- Home monitor and indoor status
-- Flood reports with daily, weekly, and monthly views
-- Interactive emergency checklist and notifications
-- Profile, preferences, location selection, and location creation saved in localStorage
+To install dependencies or run the services separately:
 
-All weather, water levels, shelter capacities, routes, alerts, and camera views use sample data. This prototype has no live weather, mapping, camera, or IoT connection. External Google Fonts are optional; system font fallbacks are provided.
+1. Backend (from `backend/`, Windows PowerShell):
+
+   ```powershell
+   python -m venv .venv
+   .venv\Scripts\python -m pip install -r requirements.txt
+   .venv\Scripts\python -m uvicorn app.main:app --reload --port 8000
+   ```
+
+2. Frontend (from `frontend/`, in a second terminal):
+
+   ```sh
+   npm install
+   npm run dev
+   ```
+
+   Vite forwards `/api` requests to the backend on port 8000.
+
+Or serve everything from the backend: run `npm run build` in `frontend/`, start the backend, and open http://127.0.0.1:8000.
+
+On Windows PowerShell with restricted script execution, use `npm.cmd` instead of `npm`.
+
+See [frontend/README.md](frontend/README.md) for app features. The archive is a reference snapshot, not another runnable app.

@@ -1,0 +1,44 @@
+"""Central configuration for the AIR flood backend."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+PROJECT_DIR = BACKEND_DIR.parent
+AI_DIR = Path(os.environ.get("AIR_MODEL_DIR", PROJECT_DIR / "AI"))
+FRONTEND_DIST = Path(os.environ.get("AIR_FRONTEND_DIST", PROJECT_DIR / "frontend" / "dist"))
+
+# Model files produced in the AI folder.
+DISCHARGE_MODEL_FILE = AI_DIR / "comparison_best_ml.joblib"       # XGBoost, selected model
+DISCHARGE_BASELINE_FILE = AI_DIR / "model_debit_eksperimen.joblib"  # Random Forest baseline
+WATER_LEVEL_MODEL_FILE = AI_DIR / "model.joblib"                    # RF, 6-hour water level
+
+# External data services (free, no API key).
+OPEN_METEO_FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
+OPEN_METEO_ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
+OPEN_METEO_FLOOD_URL = "https://flood-api.open-meteo.com/v1/flood"
+NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
+NOMINATIM_REVERSE_URL = "https://nominatim.openstreetmap.org/reverse"
+OPEN_METEO_GEOCODE_URL = "https://geocoding-api.open-meteo.com/v1/search"
+HTTP_USER_AGENT = os.environ.get("AIR_USER_AGENT", "AIR-FloodApp/1.0")
+HTTP_TIMEOUT_S = float(os.environ.get("AIR_HTTP_TIMEOUT", "30"))
+OVERPASS_URL = os.environ.get("AIR_OVERPASS_URL", "https://maps.mail.ru/osm/tools/overpass/api/interpreter")
+OVERPASS_FALLBACK_URL = os.environ.get("AIR_OVERPASS_FALLBACK_URL", "https://overpass-api.de/api/interpreter")
+OSRM_URL = os.environ.get("AIR_OSRM_URL", "https://router.project-osrm.org").rstrip("/")
+
+# Indonesia bounding box (with margin), used to validate coordinates.
+INDONESIA_BOUNDS = {"lat_min": -11.5, "lat_max": 6.5, "lon_min": 94.0, "lon_max": 141.5}
+
+# How much history feeds each part of the pipeline.
+RECENT_PAST_DAYS = 42          # recent weather + discharge for features, charts and reports
+FORECAST_DAYS = 8              # today + 7 days
+CLIMATOLOGY_YEARS = 11         # discharge history used for flood thresholds and scale normalisation
+BACKTEST_DAYS = 365            # per-location skill check of the AI model
+
+# Cache lifetimes (seconds).
+LIVE_TTL_S = 30 * 60
+CLIMATOLOGY_TTL_S = 24 * 60 * 60
+GEOCODE_TTL_S = 7 * 24 * 60 * 60
+
+CORS_ORIGINS = [o.strip() for o in os.environ.get("AIR_CORS_ORIGINS", "*").split(",") if o.strip()]

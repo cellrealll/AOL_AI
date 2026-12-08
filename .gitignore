@@ -1,6 +1,11 @@
 node_modules/
 .npm-cache/
 .qa/
+.vite/
 dist/
 .env
 *.local
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/

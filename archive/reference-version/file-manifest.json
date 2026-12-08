@@ -1,0 +1,116 @@
+﻿[
+    {
+        "file":  ".gitignore",
+        "sha256":  "07F716836B9A0DEEC2EDB6D51824B3A43E161E09A81156701DE440433123C9BD",
+        "action":  "archived",
+        "preservedAt":  "archive\\reference-version\\.gitignore"
+    },
+    {
+        "file":  "index.html",
+        "sha256":  "1FB8490F5F72B1F8CF66FAE3F010FD96DAE932023A3F4E3F42F7D8797B4B88F1",
+        "action":  "archived",
+        "preservedAt":  "archive\\reference-version\\index.html"
+    },
+    {
+        "file":  "package-lock.json",
+        "sha256":  "50303FD290DBCDC7049666E584E41D3FF9F51404F0804CDDC71A5DDE8A1E2BB6",
+        "action":  "archived",
+        "preservedAt":  "archive\\reference-version\\package-lock.json"
+    },
+    {
+        "file":  "package.json",
+        "sha256":  "CF7E57AADB93A97BDFF1D0C4143BFC8708B946D779039220366D87EDF783661E",
+        "action":  "duplicate-removed",
+        "preservedAt":  "frontend\\package.json"
+    },
+    {
+        "file":  "README.md",
+        "sha256":  "018963259ACBEFDA0A324064FC196D0D8C3E6C51880DDCD75F6611E7BD463F69",
+        "action":  "archived",
+        "preservedAt":  "archive\\reference-version\\README.md"
+    },
+    {
+        "file":  "vite.config.js",
+        "sha256":  "88FDFBDDF9D75C84C84ADCBD6CF6305623EEA02C2D957E3FEEF0E985F2918CC4",
+        "action":  "archived",
+        "preservedAt":  "archive\\reference-version\\vite.config.js"
+    },
+    {
+        "file":  "public\\floodwise-alert.png",
+        "sha256":  "A537F28374B0FD27AE8E1A8032211425F0A59DAE65A23C19826C933E32C01FE0",
+        "action":  "archived",
+        "preservedAt":  "archive\\reference-version\\public\\floodwise-alert.png"
+    },
+    {
+        "file":  "public\\floodwise-cloud-mascot.png",
+        "sha256":  "0167A7D77260F21ED7607CB280F632EB5174962A3F07F5372CEBD383577BBD7F",
+        "action":  "duplicate-removed",
+        "preservedAt":  "frontend\\public\\floodwise-cloud-mascot.png"
+    },
+    {
+        "file":  "public\\floodwise-cloud.png",
+        "sha256":  "22863304B5EA24E8E72987FA5B3FD52FF83C49A2783F06C4553BC7F11A1F975E",
+        "action":  "archived",
+        "preservedAt":  "archive\\reference-version\\public\\floodwise-cloud.png"
+    },
+    {
+        "file":  "public\\floodwise-logo.png",
+        "sha256":  "A3BCE2CB4B318004BCDD4F976F1B970B09D77E0D9A5A4DD12286AE6B49E36FD0",
+        "action":  "archived",
+        "preservedAt":  "archive\\reference-version\\public\\floodwise-logo.png"
+    },
+    {
+        "file":  "public\\floodwise-splash.png",
+        "sha256":  "8EE86E765248910E90356DEDAD1FBFD7258BE971B0AE36CA4CD78A5867DDB3B3",
+        "action":  "archived",
+        "preservedAt":  "archive\\reference-version\\public\\floodwise-splash.png"
+    },
+    {
+        "file":  "public\\floodwise-waves.png",
+        "sha256":  "80E8AF0B7C2BC30863E8F9FFFD355C920EC9CAD3A0470F15D3020395A4BF2D49",
+        "action":  "archived",
+        "preservedAt":  "archive\\reference-version\\public\\floodwise-waves.png"
+    },
+    {
+        "file":  "public\\floodwise-weather-cloud.png",
+        "sha256":  "22863304B5EA24E8E72987FA5B3FD52FF83C49A2783F06C4553BC7F11A1F975E",
+        "action":  "archived",
+        "preservedAt":  "archive\\reference-version\\public\\floodwise-weather-cloud.png"
+    },
+    {
+        "file":  "public\\floodwise-weather-rain.png",
+        "sha256":  "6FC8B67288124FB54460817CBE8A3F650F9493C7762B985A7FA8A5E2280CBECC",
+        "action":  "duplicate-removed",
+        "preservedAt":  "frontend\\public\\floodwise-weather-rain.png"
+    },
+    {
+        "file":  "public\\floodwise-weather-sun.png",
+        "sha256":  "3A0518C612E141F433D59B27FD725DB03C79095F6E6D22E88515BEF427ED95A8",
+        "action":  "archived",
+        "preservedAt":  "archive\\reference-version\\public\\floodwise-weather-sun.png"
+    },
+    {
+        "file":  "src\\air-logo.svg",
+        "sha256":  "363EA9199E24433A35E255FD4107CCAF52392E4254CA80B031310B6ACB3209F3",
+        "action":  "duplicate-removed",
+        "preservedAt":  "frontend\\src\\air-logo.svg"
+    },
+    {
+        "file":  "src\\illustrations.css",
+        "sha256":  "E1E791F882F54FC7004C3278FEB6AA81D44839E308604BD3AF5548D76C5FD32C",
+        "action":  "archived",
+        "preservedAt":  "archive\\reference-version\\src\\illustrations.css"
+    },
+    {
+        "file":  "src\\main.jsx",
+        "sha256":  "498F09AD080FE308B4327243AB0A0FB28DB68B9697216BFC21E4773B066804FC",
+        "action":  "archived",
+        "preservedAt":  "archive\\reference-version\\src\\main.jsx"
+    },
+    {
+        "file":  "src\\mobile.css",
+        "sha256":  "8AEF5EB32C4A1BE45FEBF52F06526BAC12AFB371DC49F472D38988EF56A9F909",
+        "action":  "archived",
+        "preservedAt":  "archive\\reference-version\\src\\mobile.css"
+    }
+]
