@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BatteryFull, Signal, Activity, Bell, BookOpen, Check, CheckCheck, ChevronLeft, ChevronRight, Cloud, CloudLightning, CloudRain, Droplets, Home, House, LogOut, Map, MapPin, Navigation, RefreshCw, Settings, ShieldCheck, Sun, TriangleAlert, Umbrella, User, Waves, Wifi, X } from 'lucide-react';
+import { BatteryFull, Signal, Activity, Bell, BookOpen, Camera, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, Cloud, CloudLightning, CloudRain, Droplets, Home, House, LogOut, Map, MapPin, Navigation, RefreshCw, Settings, ShieldCheck, Sun, TriangleAlert, Umbrella, User, Waves, Wifi, X } from 'lucide-react';
 import airLogo from './air-logo.svg';
+import airLogoDark from './air-logo-dark.svg';
 import ShelterNavigation from './ShelterNavigation.jsx';
 import { predictWaterLevel, useAreaName, useLocationForecast } from './api.js';
+import { translateUiText } from './localization.js';
 import './mobile.css';
 import './pastel.css';
 import './home.css';
@@ -13,6 +15,10 @@ const currentLocation = { id: 'current', name: 'Current Location', city: 'Device
 const demoPhoneNumber = '+62 812-0000-0000';
 const defaultProfileDetails = { name: 'Jara Doe', email: 'jara.doe@gmail.com', phone: demoPhoneNumber };
 const demoAccountStorageKey = 'air-demo-account';
+const phoneCountryCodes = [
+  { country: 'IDN', code: '+62' }, { country: 'USA', code: '+1' }, { country: 'GBR', code: '+44' },
+  { country: 'CAN', code: '+1' }, { country: 'AUS', code: '+61' }, { country: 'NZL', code: '+64' }, { country: 'IRL', code: '+353' }
+];
 const passwordHashIterations = 120000;
 function bytesToHex(bytes) {
   return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
@@ -51,6 +57,26 @@ function demoIdentifierMatches(account, identifier) {
   const identifierDigits = normalizedIdentifier.replace(/\D/g, '');
   const phoneDigits = account.phone.replace(/\D/g, '');
   return normalizedIdentifier === account.email.toLowerCase() || (identifierDigits.length > 0 && identifierDigits === phoneDigits);
+}
+function loadProfilePhoto(file) {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      const maxSide = 512;
+      const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const context = canvas.getContext('2d');
+      if (!context) { URL.revokeObjectURL(objectUrl); reject(new Error('Unable to process this image.')); return; }
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(objectUrl);
+      resolve(canvas.toDataURL('image/jpeg', 0.82));
+    };
+    image.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error('Unable to read this image.')); };
+    image.src = objectUrl;
+  });
 }
 function getStoredProfileDetails() {
   try {
@@ -92,15 +118,33 @@ function parseLocalDate(isoDate) {
   const [year, month, day] = isoDate.slice(0, 10).split('-').map(Number);
   return new Date(year, month - 1, day);
 }
-function formatShortDate(isoDate) { return parseLocalDate(isoDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
-function formatWeekday(isoDate) { return parseLocalDate(isoDate).toLocaleDateString('en-US', { weekday: 'short' }); }
-function formatLongDate(date) { return date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); }
+function uiLocale() { return localStorage.getItem('air-language') === 'id' ? 'id-ID' : 'en-US'; }
+function formatShortDate(isoDate) { return parseLocalDate(isoDate).toLocaleDateString(uiLocale(), { month: 'short', day: 'numeric' }); }
+function formatWeekday(isoDate) { return parseLocalDate(isoDate).toLocaleDateString(uiLocale(), { weekday: 'short' }); }
+function formatLongDate(date) { return date.toLocaleDateString(uiLocale(), { weekday: 'long', day: 'numeric', month: 'long' }); }
 const riskAdvice = {
   Low: 'No flooding expected right now. Keep an eye on changing weather.',
   Moderate: 'Stay alert: prepare your emergency kit and avoid low-lying roads.',
   High: 'Take precautions now and be ready to move if water levels rise.'
 };
 function riskLevelFromIndex(index) { return index >= 70 ? 'High' : index >= 40 ? 'Moderate' : 'Low'; }
+function riskColor(risk) { return risk === 'Low' ? 'green' : risk === 'Moderate' ? 'amber' : risk === 'High' ? 'pale-red' : 'blue'; }
+function floodSummary(risk) { return risk === 'Low' ? 'Safe for now.' : risk === 'Moderate' ? 'Stay alert.' : risk === 'High' ? 'Dangerous conditions. Take shelter.' : 'Flood risk unavailable.'; }
+function riverAlert(river, risk) {
+  if (!river) return { text: 'River data unavailable.', color: 'blue' };
+  if (risk === 'High') return { text: 'Dangerous conditions. Take shelter.', color: 'pale-red' };
+  if (risk === 'Moderate' || river.trend === 'Rising') return { text: 'River flow is rising. Stay alert.', color: 'amber' };
+  return { text: river.trend === 'Falling' ? 'River flow is falling.' : 'River flow is stable.', color: 'green' };
+}
+function rainfallAlert(category) {
+  const level = (category || '').toLowerCase();
+  if (level === 'none') return { text: 'No significant rain.', color: 'green' };
+  if (level === 'light') return { text: 'Light rain.', color: 'green' };
+  if (level === 'moderate') return { text: 'Moderate rain. Stay alert.', color: 'amber' };
+  if (level === 'heavy') return { text: 'Heavy rain. Take shelter.', color: 'pale-red' };
+  if (level === 'very heavy' || level === 'extreme') return { text: 'Very heavy rain. Take shelter.', color: 'pale-red' };
+  return { text: 'Rain conditions unavailable.', color: 'blue' };
+}
 function greetingFor(hour) { return hour < 11 ? 'Good morning' : hour < 15 ? 'Good afternoon' : hour < 19 ? 'Good evening' : 'Good night'; }
 const weatherGuideSteps = {
   heavyRain: [
@@ -129,11 +173,6 @@ const emergencyKitItems = [
   { id: 'clothing', label: 'Clothing & hygiene supplies' }
 ];
 function Icon({ icon: I, size = 20, ...props }) { return <I size={size} strokeWidth={1.8} {...props} />; }
-function GreetingWeatherIcon() { return <svg className="greeting-weather-icon" viewBox="0 0 48 40" aria-hidden="true">
-  <g fill="none" stroke="#29264d" strokeWidth="2.5" strokeLinecap="round"><circle cx="38" cy="8" r="5" fill="#ffd978"/><path d="M38 1V0M45 3l2-2M46 10h2M31 2l-2-2"/></g>
-  <path d="M11 33c-5 0-8-3-8-7s3-7 7-7c1-5 5-8 10-8 4 0 8 2 10 6 1-1 3-2 5-2 5 0 8 4 8 8 3 1 5 3 5 6 0 3-3 5-7 5H11Z" fill="#8fc5e8"/>
-  <path d="M16 25c1 2 2 2 3 0m7 0c1 2 2 2 3 0m-8 4c2 2 4 2 6 0" fill="none" stroke="#29264d" strokeWidth="1.8" strokeLinecap="round"/>
-</svg>; }
 function WeatherArt({ small = false }) { return <div className={`weather-art ${small ? 'small' : ''}`} aria-hidden="true"><img className="cute-weather" src="/floodwise-weather-rain.png" alt=""/><svg viewBox="0 0 150 112">
   <path d="M31 77C19 77 10 69 10 58C10 47 18 39 29 39C30 23 42 11 57 11C68 11 77 17 81 26C85 18 93 13 103 13C117 13 128 25 128 39C139 40 146 48 146 59C146 69 138 77 127 77H31Z" fill="#F7FBFF" stroke="#B8CFE7" strokeWidth="2" strokeLinejoin="round"/>
   <g fill="#378FE0">
@@ -226,7 +265,7 @@ function DemoPasswordForm({ defaultIdentifier, onSubmit, onCancel, onCancelLabel
     <p className="muted">Enter the email address or phone number linked to your account.</p>
     <form onSubmit={onSubmit}>
       <label>Email or phone number<input type="text" name="reset-identifier" defaultValue={defaultIdentifier} placeholder="Enter email or phone number" required autoComplete="off"/></label>
-      <label>New password<input type="password" name="new-password" placeholder="At least 8 characters" required minLength={8} autoComplete="new-password"/></label>
+      <label>New password<input type="password" name="new-password" placeholder="Password" required minLength={8} autoComplete="new-password"/></label>
       <label>Confirm new password<input type="password" name="confirm-password" placeholder="Re-enter new password" required minLength={8} autoComplete="new-password"/></label>
       <button className="primary-button" type="submit">Change password</button>
     </form>
@@ -236,6 +275,23 @@ function DemoPasswordForm({ defaultIdentifier, onSubmit, onCancel, onCancelLabel
 }
 function SectionHeading({ title, subtitle, children }) { return <div className="section-heading"><div><h2>{title}</h2>{subtitle && <p>{subtitle}</p>}</div>{children}</div>; }
 function Toggle({ on, onChange, label }) { return <button type="button" className={`toggle ${on ? 'on' : ''}`} role="switch" aria-checked={on} aria-label={label} onClick={onChange}><span/></button>; }
+function ProfileDropdown({ value, options, label, onChange }) {
+  const [open, setOpen] = useState(false);
+  const root = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const closeOutside = event => { if (!root.current?.contains(event.target)) setOpen(false); };
+    const closeEscape = event => { if (event.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('keydown', closeEscape);
+    return () => { document.removeEventListener('pointerdown', closeOutside); document.removeEventListener('keydown', closeEscape); };
+  }, [open]);
+  const selected = options.find(option => option.value === value) || options[0];
+  return <div className="profile-dropdown" ref={root}>
+    <button type="button" className="profile-dropdown-trigger" aria-label={label} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(current => !current)}><span>{selected.label}</span><ChevronDown size={15}/></button>
+    {open && <div className="profile-dropdown-menu" role="listbox" aria-label={label}>{options.map(option => <button type="button" role="option" aria-selected={option.value === value} className={option.value === value ? 'selected' : ''} key={option.value} onClick={() => { onChange(option.value); setOpen(false); }}><span>{option.label}</span>{option.value === value && <Check size={14}/>}</button>)}</div>}
+  </div>;
+}
 function HomeWeatherArt({ group }) {
   const rainy = ['rain', 'light_rain', 'heavy_rain', 'thunderstorm'].includes(group);
   return <svg className="home-weather-art" viewBox="0 0 160 135" aria-hidden="true">
@@ -247,11 +303,23 @@ function HomeWeatherArt({ group }) {
   </svg>;
 }
 function App() {
+  const [clockNow, setClockNow] = useState(() => Date.now());
+  const liveTimeAnchor = useRef(null);
+  useEffect(() => {
+    const timer = window.setInterval(() => setClockNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
   const [page, setPage] = useState(() => {
     if (localStorage.getItem('air-onboarding-complete') !== 'true') return 'welcome';
     return localStorage.getItem(demoAccountStorageKey) && localStorage.getItem('air-demo-session') === 'true' ? 'dashboard' : 'auth-choice';
   });
   const [profileDetails, setProfileDetails] = useState(getStoredProfileDetails);
+  const [profilePhoto, setProfilePhoto] = useState(() => localStorage.getItem('air-profile-photo') || '');
+  const profilePhotoInput = useRef(null);
+  const [language, setLanguage] = useState(() => localStorage.getItem('air-language') || 'en');
+  const [themeMode, setThemeMode] = useState(() => ['default', 'light', 'dark'].includes(localStorage.getItem('air-theme-mode')) ? localStorage.getItem('air-theme-mode') : 'default');
+  const isIndonesian = language === 'id';
+  const [registerInvalidFields, setRegisterInvalidFields] = useState({});
   const [loginMode, setLoginMode] = useState('signin');
   const [hasDemoAccount, setHasDemoAccount] = useState(() => localStorage.getItem(demoAccountStorageKey) !== null);
   const [loginMessage, setLoginMessage] = useState('');
@@ -260,6 +328,46 @@ function App() {
   const [locating, setLocating] = useState(false);
   const locationRequest = useRef(0);
   const autoLocationChecked = useRef(false);
+  useEffect(() => {
+    document.documentElement.lang = language === 'id' ? 'id' : 'en';
+    const root = document.querySelector('.app-shell');
+    if (!root) return undefined;
+    const textAndLabelAttributes = ['aria-label', 'aria-valuetext', 'alt', 'placeholder', 'title'];
+    const translateNode = (node) => {
+      if (node.nodeType === 3) {
+        if (node.parentElement?.closest('.welcome-screen, .auth-choice-card, .register-card')) return;
+        const raw = node.nodeValue;
+        const trimmed = raw.trim();
+        if (!trimmed) return;
+        const translated = translateUiText(trimmed, language);
+        if (translated !== trimmed) {
+          const leading = raw.match(/^\s*/)?.[0] || '';
+          const trailing = raw.match(/\s*$/)?.[0] || '';
+          node.nodeValue = `${leading}${translated}${trailing}`;
+        }
+        return;
+      }
+      if (node.nodeType !== 1) return;
+      if (node.closest('.welcome-screen, .auth-choice-card, .register-card')) return;
+      textAndLabelAttributes.forEach(attribute => {
+        const value = node.getAttribute(attribute);
+        if (value == null) return;
+        const translated = translateUiText(value, language);
+        if (translated !== value) node.setAttribute(attribute, translated);
+      });
+      Array.from(node.childNodes).forEach(translateNode);
+    };
+    translateNode(root);
+    const observer = new MutationObserver(records => {
+      records.forEach(record => {
+        if (record.type === 'attributes') translateNode(record.target);
+        else if (record.type === 'characterData') translateNode(record.target);
+        else record.addedNodes.forEach(translateNode);
+      });
+    });
+    observer.observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: textAndLabelAttributes });
+    return () => observer.disconnect();
+  }, [language, page]);
   const detectCurrentLocation = useCallback(() => {
     const requestId = ++locationRequest.current;
     setCurrentLocationError('');
@@ -297,8 +405,11 @@ function App() {
   const [notifications, setNotifications] = useState(() => localStorage.getItem('air-notifications') !== 'false');
   const [period, setPeriod] = useState('Weekly');
   const [toast, setToast] = useState('');
+  const [toastError, setToastError] = useState(false);
+  const [loginFieldsInvalid, setLoginFieldsInvalid] = useState({ identifier: false, password: false });
   const displayName = profileDetails.name.trim() || defaultProfileDetails.name;
   const firstName = displayName.split(/\s+/)[0];
+  const greetingName = firstName.replace(/(^|[\s'-])(\p{L})/gu, (_, boundary, letter) => boundary + letter.toLocaleUpperCase(language === 'id' ? 'id-ID' : 'en-US'));
   const profileInitials = displayName.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
   const forecastPlace = {
     ...currentLocation,
@@ -372,18 +483,41 @@ function App() {
   })();
   const reportPeak = reportData?.periodDays.filter(day => day.discharge != null).reduce((best, day) => (!best || day.discharge > best.discharge ? day : best), null);
   const reportAverageRisk = reportData?.periodDays.length ? riskLevelFromIndex(reportData.periodDays.reduce((sum, day) => sum + day.risk_index, 0) / reportData.periodDays.length) : '—';
-  const localNow = live ? new Date(live.location.local_time) : new Date();
+  const liveLocalTime = live?.location?.local_time;
+  if (liveLocalTime && liveTimeAnchor.current?.source !== liveLocalTime) liveTimeAnchor.current = { source: liveLocalTime, timestamp: clockNow };
+  const localNow = liveLocalTime ? new Date(Date.parse(liveLocalTime) + Math.max(0, clockNow - (liveTimeAnchor.current?.timestamp ?? clockNow))) : new Date(clockNow);
+  const isNight = localNow.getHours() >= 19 || localNow.getHours() < 6;
+  const activeTheme = themeMode === 'default' ? (isNight ? 'dark' : 'light') : themeMode;
   const todayLabel = formatLongDate(localNow);
+  const riverStatus = riverAlert(river, currentFloodRisk);
+  const rainStatus = rainfallAlert(live?.current?.rain_category);
   const notificationItems = live ? [
-    { id: 'flood-warning', title: `Flood risk · ${activePlace.name}`, text: `${activeWeather.label} at ${activePlace.name}. Flood risk is ${currentFloodRisk.toLowerCase()} now${upcomingFloodRisk !== currentFloodRisk ? ` and may become ${upcomingFloodRisk.toLowerCase()} within 3 hours` : ''}; tomorrow: ${tomorrowFloodRisk.toLowerCase()}.`, time: 'Live', icon: TriangleAlert, color: 'pale-red', destination: 'forecast' },
-    { id: 'water-level', title: `River flow · ${activePlace.name}`, text: river ? `River flow is ${formatFlow(river.discharge_today)} m³/s today; the AI model expects ${formatFlow(river.predicted_tomorrow)} m³/s tomorrow (${river.trend.toLowerCase()}).` : 'No river data for this location; flood risk is based on rainfall.', time: 'Live', icon: Waves, color: 'blue', destination: 'forecast' },
-    { id: 'home-status', title: `Rainfall · ${activePlace.name}`, text: `${live.current.rain_last_24h} mm of rain in the past 24 hours; ${live.current.rain_next_24h} mm expected in the next 24 hours.`, time: 'Live', icon: ShieldCheck, color: 'green', destination: 'monitor' }
+    { id: 'flood-warning', title: `Flood risk · ${activePlace.name}`, text: `${activeWeather.label} at ${activePlace.name}. Flood risk is ${currentFloodRisk.toLowerCase()} now${upcomingFloodRisk !== currentFloodRisk ? ` and may become ${upcomingFloodRisk.toLowerCase()} within 3 hours` : ''}; tomorrow: ${tomorrowFloodRisk.toLowerCase()}.`, time: 'Live', icon: currentFloodRisk === 'Low' ? ShieldCheck : TriangleAlert, color: riskColor(currentFloodRisk), destination: 'forecast' },
+    { id: 'water-level', title: `River flow · ${activePlace.name}`, text: riverStatus.text, time: 'Live', icon: Waves, color: riverStatus.color, destination: 'forecast' },
+    { id: 'home-status', title: `Rainfall · ${activePlace.name}`, text: rainStatus.text, time: 'Live', icon: rainStatus.color === 'green' ? ShieldCheck : rainStatus.color === 'blue' ? CloudRain : TriangleAlert, color: rainStatus.color, destination: 'monitor' }
   ] : [];
+  if (notificationItems[0]) notificationItems[0].text = floodSummary(currentFloodRisk);
   const allNotificationsRead = notificationItems.every(item => readNotifications[item.id]);
   const completedKitItemCount = emergencyKitItems.filter(item => checkedKitItems[item.id]).length;
   const allKitItemsReady = completedKitItemCount === emergencyKitItems.length;
   const navigate = (id) => { setPage(id); document.querySelector('.main-shell')?.scrollTo({ top: 0, behavior: 'instant' }); };
-  const notify = (message) => { setToast(message); window.setTimeout(() => setToast(''), 3500); };
+  const notify = (message) => { setToastError(false); setToast(message); window.setTimeout(() => setToast(''), 3500); };
+  const handleProfilePhotoChange = async (event) => {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { notify(isIndonesian ? 'Pilih berkas gambar.' : 'Please choose an image file.'); return; }
+    if (file.size > 12 * 1024 * 1024) { notify(isIndonesian ? 'Ukuran foto maksimal 12 MB.' : 'Profile photos must be 12 MB or smaller.'); return; }
+    try {
+      const photo = await loadProfilePhoto(file);
+      localStorage.setItem('air-profile-photo', photo);
+      setProfilePhoto(photo);
+      notify(isIndonesian ? 'Foto profil diperbarui.' : 'Profile photo updated.');
+    } catch (error) {
+      notify(error instanceof Error ? error.message : (isIndonesian ? 'Foto tidak dapat dibuka.' : 'Could not open this photo.'));
+    }
+  };
+  const notifyLoginError = (message) => { setLoginFieldsInvalid({ identifier: true, password: true }); setToastError(true); setToast(message); window.setTimeout(() => setToast(''), 4500); };
   const toggleNotifications = () => {
     const next = !notifications;
     setNotifications(next);
@@ -439,23 +573,23 @@ function App() {
     try {
       const account = getStoredDemoAccount();
       if (!account) {
-        notify('No account was found on this device. Choose Register to create one.');
+        notifyLoginError('Login failed. No account was found on this device. Select Register to create one.');
         return;
       }
       if (!demoIdentifierMatches(account, String(formData.get('demo-identifier')))) {
-        notify('Email or phone number was not found.');
+        notifyLoginError('Login failed. The email address or phone number was not found.');
         return;
       }
       const submittedHash = await deriveDemoPasswordHash(String(formData.get('demo-password')), account.salt);
       if (submittedHash !== account.passwordHash) {
-        notify('Incorrect password.');
+        notifyLoginError('Login failed. The password is incorrect.');
         return;
       }
       localStorage.setItem('air-demo-session', 'true');
       navigate('dashboard');
       notify('Login successful');
     } catch (error) {
-      notify(error instanceof Error ? error.message : 'Unable to verify this account.');
+      notifyLoginError(error instanceof Error ? `Login failed. ${error.message}` : 'Login failed. Unable to verify this account.');
     }
   };
   const handleRegister = async (event) => {
@@ -464,25 +598,46 @@ function App() {
     const next = {
       name: String(formData.get('register-name')).trim(),
       email: String(formData.get('register-email')).trim(),
-      phone: String(formData.get('register-phone')).trim()
+      phone: `${String(formData.get('register-country-code'))}${String(formData.get('register-phone')).replace(/\D/g, '').replace(/^0+/, '')}`
     };
+    const phoneDigits = String(formData.get('register-phone')).replace(/\D/g, '').replace(/^0+/, '');
     const height = Number(formData.get('register-height'));
-    if (Object.values(next).some(value => !value) || !Number.isInteger(height) || height < 100 || height > 250) {
-      notify('Complete all profile fields with a valid height.');
-      return;
-    }
     const newPassword = String(formData.get('new-password'));
-    if (newPassword.length < 8) {
-      notify('Password must be at least 8 characters.');
-      return;
-    }
-    if (newPassword !== formData.get('confirm-password')) {
-      notify('The passwords do not match.');
+    const confirmPassword = String(formData.get('confirm-password'));
+    const passwordIsValid = newPassword.length >= 8
+      && /[a-z]/.test(newPassword)
+      && /[A-Z]/.test(newPassword)
+      && /\d/.test(newPassword)
+      && /[^A-Za-z0-9\s]/.test(newPassword);
+    const invalidFields = {
+      name: !next.name,
+      email: !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next.email),
+      phone: !phoneDigits,
+      height: !Number.isInteger(height) || height < 100 || height > 250,
+      password: !passwordIsValid,
+      confirmPassword: newPassword !== confirmPassword
+    };
+    setRegisterInvalidFields(invalidFields);
+    const firstInvalid = Object.keys(invalidFields).find(field => invalidFields[field]);
+    if (firstInvalid) {
+      const messages = isIndonesian
+        ? { name: 'Nama lengkap harus diisi.', email: 'Format email tidak sesuai. Periksa kembali alamat email Anda.', phone: 'Nomor telepon harus diisi.', height: 'Masukkan tinggi badan yang valid (100-250 cm).', password: 'Kata sandi harus memenuhi semua persyaratan.', confirmPassword: 'Konfirmasi kata sandi tidak cocok.' }
+        : { name: 'Please enter your full name.', email: 'The email address is invalid. Please check and try again.', phone: 'Please enter your phone number.', height: 'Enter a valid height (100-250 cm).', password: 'Password must meet all the requirements.', confirmPassword: 'The passwords do not match.' };
+      setToastError(true);
+      setToast(messages[firstInvalid]);
+      window.setTimeout(() => setToast(''), 4500);
       return;
     }
     try {
-      if (getStoredDemoAccount()) {
-        notify('An account already exists on this device. Log in to continue.');
+      const existingAccount = getStoredDemoAccount();
+      if (existingAccount) {
+        const emailAlreadyRegistered = next.email.toLowerCase() === existingAccount.email.toLowerCase();
+        if (emailAlreadyRegistered) setRegisterInvalidFields(current => ({ ...current, email: true }));
+        setToastError(true);
+        setToast(isIndonesian
+          ? emailAlreadyRegistered ? 'Email ini sudah terdaftar. Silakan login, bukan registrasi.' : 'Akun sudah terdaftar di perangkat ini. Silakan login.'
+          : emailAlreadyRegistered ? 'This email is already registered. Please log in instead of registering.' : 'An account is already registered on this device. Please log in.');
+        window.setTimeout(() => setToast(''), 4500);
         return;
       }
       const salt = createDemoPasswordSalt();
@@ -548,6 +703,7 @@ function App() {
     setLoginMessage('');
     setPage('login');
   };
+  const handleProviderLogin = (provider) => { setToastError(true); setToast(`${provider} sign-in is not configured yet.`); window.setTimeout(() => setToast(''), 4500); };
   const completeOnboarding = () => {
     localStorage.setItem('air-onboarding-complete', 'true');
     setPage('auth-choice');
@@ -555,33 +711,33 @@ function App() {
   const pageNames = { dashboard: 'Overview', forecast: 'Flood Forecast', weekly: '7-Day Forecast', map: 'Shelter Navigation', monitor: 'Location Monitor', report: 'Flood report', settings: 'Settings', profile: 'My profile', tips: 'Emergency Guide', alerts: 'Notifications', login: 'Login', register: 'Register', 'auth-choice': 'Welcome to AIR' };
   const toggleGuideStep = (id) => setCompletedGuideSteps(current => ({ ...current, [id]: !current[id] }));
   const toggleKitItem = (id) => setCheckedKitItems(current => ({ ...current, [id]: !current[id] }));
-  return <div className="app-shell">
+  return <div className="app-shell" data-theme={activeTheme}>
     <div className="main-shell">
       <div className="phone-status" aria-hidden="true"><span>9:41</span><div><Signal size={14}/><Wifi size={14}/><BatteryFull size={19}/></div></div>
       {page !== 'welcome' && <header className="topbar">
-        {page === 'dashboard' ? <a className="air-brand" href="#" onClick={e => {e.preventDefault(); navigate('dashboard');}}><img className="air-brand-mark" src={airLogo} alt="House and water waves"/><span>AIR<small>Stay ready. Stay safe.</small></span></a> : ['auth-choice', 'login', 'register'].includes(page) ? <div className="air-brand"><img className="air-brand-mark" src={airLogo} alt="House and water waves"/><span>AIR<small>Stay ready. Stay safe.</small></span></div> : <><button className="icon-button back-button" onClick={() => navigate('dashboard')} aria-label="Back to Home"><ChevronLeft size={22}/></button><h1>{pageNames[page]}</h1></>}
-        <div className="header-actions">{!['profile', 'auth-choice', 'login', 'register'].includes(page) && <button className="icon-button header-action" onClick={() => navigate(page === 'monitor' ? 'settings' : 'alerts')} aria-label={page === 'monitor' ? 'Settings' : 'Notifications'}>{page === 'monitor' ? <Settings size={21}/> : <Bell size={21}/>}</button>}{page === 'dashboard' && <button className="avatar header-avatar" onClick={() => navigate('profile')} aria-label="Open profile">{profileInitials}</button>}</div>
+        {['auth-choice', 'login', 'register'].includes(page) && <button className="icon-button auth-topbar-back" type="button" onClick={() => navigate(page === 'auth-choice' ? 'welcome' : 'auth-choice')} aria-label={isIndonesian ? 'Kembali' : 'Back'}><span className="arrow-cue"><ChevronLeft size={23}/></span></button>}{page === 'dashboard' ? <a className="air-brand" href="#" onClick={e => {e.preventDefault(); navigate('dashboard');}}><img className="air-brand-mark" src={activeTheme === 'dark' ? airLogoDark : airLogo} alt="House and water waves"/><span>AIR<small>Stay ready. Stay safe.</small></span></a> : ['auth-choice', 'login', 'register'].includes(page) ? <div className="air-brand"><img className="air-brand-mark" src={activeTheme === 'dark' ? airLogoDark : airLogo} alt="House and water waves"/><span>AIR<small>Stay ready. Stay safe.</small></span></div> : <><button className="icon-button back-button" onClick={() => navigate('dashboard')} aria-label="Back to Home"><span className="arrow-cue"><ChevronLeft size={22}/></span></button><h1>{pageNames[page]}</h1></>}
+        <div className="header-actions">{!['profile', 'auth-choice', 'login', 'register'].includes(page) && <button className="icon-button header-action" onClick={() => navigate(page === 'monitor' ? 'settings' : 'alerts')} aria-label={page === 'monitor' ? 'Settings' : 'Notifications'}>{page === 'monitor' ? <Settings size={21}/> : <Bell size={21}/>}</button>}{page === 'dashboard' && <button className="avatar header-avatar" onClick={() => navigate('profile')} aria-label="Open profile">{profilePhoto ? <img src={profilePhoto} alt=""/> : profileInitials}</button>}</div>
       </header>}
       <main className={page === 'dashboard' ? 'home-page' : page === 'welcome' ? 'welcome-page' : 'inner-page'}>
-      {page === 'welcome' && <section className="welcome-screen"><div className="welcome-brand"><img src={airLogo} alt="AIR house and water logo"/><strong>AIR</strong></div><p className="welcome-subtitle">Your little weather companion</p><div className="mascot-scene"><span className="scene-cloud cloud-one"/><span className="scene-cloud cloud-two"/><img className="welcome-mascot" src="/floodwise-cloud-mascot.png" alt="A happy little cloud wearing a yellow raincoat and carrying a blue umbrella"/><span className="scene-spark spark-one">✦</span><span className="scene-spark spark-two">✧</span></div><span className="welcome-eyebrow"><ShieldCheck size={14}/> A little prepared. A lot safer.</span><h1>Rainy days,<br/><span>ready hearts.</span></h1><p className="welcome-copy">A friendly heads-up before the rain.<br/>Know your risk, find your way, stay safe.</p><div className="welcome-dots" aria-hidden="true"><i/><i/><i/></div><button className="primary-button" onClick={completeOnboarding}>Let's get ready <ChevronRight size={19}/></button><p className="welcome-footnote">Artificial Intelligence for Readiness</p></section>}
-      {page === 'auth-choice' && <Card className="login-card auth-choice-card"><h2>Welcome to AIR</h2><p className="muted">{hasDemoAccount ? 'Your account is available on this device.' : 'Create an account to get started, or log in if you already have one.'}</p><div className="auth-choice-actions"><button className="primary-button" onClick={() => setPage('register')}>Register</button><button className="secondary-button" onClick={openLogin}>Login</button></div><p className="login-demo-note">Account access is limited to this device.</p></Card>}
-      {page === 'login' && <Card className="login-card">{loginMode === 'signin' ? <><h2>Login to AIR</h2><p className="muted">Enter your email or phone number and password.</p>{loginMessage && <p className="login-success-note" role="status">{loginMessage}</p>}<form onSubmit={handleDemoLogin}><label>Email or phone number<input type="text" name="demo-identifier" placeholder="Enter email or phone number" required autoComplete="off"/></label><label>Password<input type="password" name="demo-password" placeholder="Enter your password" required autoComplete="current-password"/></label><button className="text-button login-forgot-link" type="button" onClick={showPasswordReset}>Forgot password?</button><button className="primary-button" type="submit">Login</button></form><button className="text-button login-back-link" type="button" onClick={() => setPage('auth-choice')}>Back to choices</button><p className="login-demo-note">Account access is limited to this device.</p></> : <><h2>Change password</h2><DemoPasswordForm defaultIdentifier={profileDetails.email} onSubmit={handleDemoPasswordChange} onCancel={() => setLoginMode('signin')}/></>}</Card>}
-      {page === 'register' && <Card className="login-card register-card"><h2>Create your AIR account</h2><p className="muted">Add your details to get started.</p><form onSubmit={handleRegister}><label>Name<input name="register-name" placeholder="Your full name" required maxLength={60} autoComplete="name"/></label><label>Email<input type="email" name="register-email" placeholder="you@example.com" required maxLength={100} autoComplete="email"/></label><label>Phone number<input type="tel" name="register-phone" placeholder="+62" required maxLength={30} autoComplete="tel"/></label><label>Height (cm)<input type="number" name="register-height" placeholder="e.g. 170" min={100} max={250} step={1} required/></label><label>Password<input type="password" name="new-password" placeholder="At least 8 characters" required minLength={8} autoComplete="new-password"/></label><label>Confirm password<input type="password" name="confirm-password" placeholder="Re-enter your password" required minLength={8} autoComplete="new-password"/></label><button className="primary-button" type="submit">Register</button></form><button className="text-button login-back-link" type="button" onClick={() => setPage('auth-choice')}>Back to choices</button><p className="login-demo-note">Account access is limited to this device.</p></Card>}
-      {page === 'dashboard' && <div className="home-greeting"><div><h1>{greetingFor(localNow.getHours())}, {firstName} <GreetingWeatherIcon/></h1><p>Stay safe today!</p></div></div>}
-    {page === 'dashboard' ? <section className="home-location" aria-label="Forecast location"><div className="home-location-row"><div className="home-location-name"><MapPin size={18}/><span><small>Your current location</small><strong>{activePlace.shortLabel}</strong></span></div><span className="home-date">{localNow.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span></div><div className="home-location-actions"><button type="button" onClick={detectCurrentLocation} disabled={locating}><Navigation size={13}/>{locating ? 'Finding your location…' : currentCoordinates ? 'Refresh my location' : 'Use my current location'}</button>{currentCoordinates && <small>GPS · ±{Math.round(currentCoordinates.accuracy)} m</small>}</div>{currentLocationError && <p className="location-feedback" role="alert">{currentLocationError}</p>}{currentCoordinates && !areaLabel && <p className="location-feedback" role="status">{area.error ? `Area name unavailable. Using GPS: ${currentCoordinates.latitude.toFixed(4)}, ${currentCoordinates.longitude.toFixed(4)}.` : 'Finding your area name…'}</p>}</section> : ['forecast', 'weekly', 'report', 'map', 'monitor'].includes(page) && <div className="location-select"><MapPin size={15}/><span>{activePlace.shortLabel}</span></div>}
+      {page === 'welcome' && <section className="welcome-screen"><div className="welcome-brand"><img src={isNight ? airLogoDark : airLogo} alt="AIR house and water logo"/><span><strong>AIR</strong><small>Stay ready. Stay safe.</small></span></div><p className="welcome-subtitle">{isIndonesian ? 'Teman cuaca kecilmu' : 'Your little weather companion'}</p><div className="mascot-scene"><span className="scene-cloud cloud-one"/><span className="scene-cloud cloud-two"/><img className="welcome-mascot" src="/floodwise-cloud-mascot.png" alt={isIndonesian ? 'Awan kecil ceria memakai jas hujan kuning dan membawa payung biru' : 'A happy little cloud wearing a yellow raincoat and carrying a blue umbrella'}/><span className="scene-spark spark-one">✦</span><span className="scene-spark spark-two">✧</span></div><span className="welcome-eyebrow"><ShieldCheck size={14}/>{isIndonesian ? 'Sedikit persiapan. Lebih aman.' : 'A little prepared. A lot safer.'}</span><h1>{isIndonesian ? <>Siap hadapi hujan,<br/><span>hati lebih tenang.</span></> : <>Rainy days,<br/><span>ready hearts.</span></>}</h1><p className="welcome-copy">{isIndonesian ? <>Peringatan dini sebelum hujan.<br/>Kenali risiko, temukan jalan, tetap aman.</> : <>A friendly heads-up before the rain.<br/>Know your risk, find your way, stay safe.</>}</p><div className="welcome-language-options" role="group" aria-label={isIndonesian ? 'Pilih bahasa' : 'Choose language'}><button type="button" className={'welcome-language-option' + (language === 'id' ? ' selected' : '')} aria-pressed={language === 'id'} onClick={() => { setLanguage('id'); localStorage.setItem('air-language', 'id'); }}><span className="language-flag-frame"><svg className="language-flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="8" fill="#E31B23"/><rect y="8" width="24" height="8" fill="#fff"/></svg></span>Indonesia</button><button type="button" className={'welcome-language-option' + (language === 'en' ? ' selected' : '')} aria-pressed={language === 'en'} onClick={() => { setLanguage('en'); localStorage.setItem('air-language', 'en'); }}><span className="language-flag-frame"><svg className="language-flag language-flag-uk" viewBox="0 0 60 30" aria-hidden="true"><rect width="60" height="30" fill="#012169"/><path d="M0 0 60 30M60 0 0 30" stroke="#fff" stroke-width="6"/><path d="M0 0 60 30M60 0 0 30" stroke="#C8102E" stroke-width="2.5"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg></span>English</button></div><button className="primary-button" onClick={completeOnboarding}>{isIndonesian ? 'Selanjutnya' : 'Next'} <span className="arrow-cue"><ChevronRight size={19}/></span></button><p className="welcome-footnote">{isIndonesian ? 'Kecerdasan Buatan untuk Kesiapsiagaan' : 'Artificial Intelligence for Readiness'}</p></section>}
+      {page === 'auth-choice' && <Card className="login-card auth-choice-card"><h2>{isIndonesian ? 'Selamat datang di AIR' : 'Welcome to AIR'}</h2><p className="muted">{hasDemoAccount ? (isIndonesian ? 'Akun Anda tersedia di perangkat ini.' : 'Your account is available on this device.') : (isIndonesian ? 'Buat akun untuk memulai, atau masuk jika sudah memiliki akun.' : 'Create an account to get started, or log in if you already have one.')}</p><div className="auth-choice-actions"><button className="primary-button" onClick={() => setPage('register')}>{isIndonesian ? 'Daftar' : 'Register'}</button><button className="secondary-button" onClick={openLogin}>{isIndonesian ? 'Masuk' : 'Login'}</button></div><div className="auth-provider-divider"><span>{isIndonesian ? 'Atau lanjutkan dengan' : 'Or continue with'}</span></div><div className="auth-provider-actions"><button className="auth-provider-button" onClick={() => handleProviderLogin('Google')}><svg className="provider-logo google-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.7c3.9-3.6 6-8.8 6-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.7-5.1c-1.8 1.2-4 1.9-6.8 1.9-5.2 0-9.6-3.5-11.2-8.2H5.9v5.2A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.8 27.7a12 12 0 0 1 0-7.4v-5.2H5.9a20 20 0 0 0 0 17.8l6.9-5.2Z"/><path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.9-5.9C34.1 6 29.5 4 24 4A20 20 0 0 0 5.9 15.1l6.9 5.2c1.6-4.7 6-8.2 11.2-8.2Z"/></svg>Google</button><button className="auth-provider-button" onClick={() => handleProviderLogin('SSO')}><svg className="provider-logo sso-logo" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="4.25" stroke="currentColor" strokeWidth="2.2"/><path d="m11.2 11.2 9.1 9.1m-3.2-3.2 2.1-2.1m-4.8-.9 2.1-2.1" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg>SSO</button><button className="auth-provider-button" onClick={() => handleProviderLogin('Microsoft')}><svg className="provider-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#F25022" d="M1 1h10v10H1z"/><path fill="#7FBA00" d="M13 1h10v10H13z"/><path fill="#00A4EF" d="M1 13h10v10H1z"/><path fill="#FFB900" d="M13 13h10v10H13z"/></svg>Microsoft</button><button className="auth-provider-button" onClick={() => handleProviderLogin('Apple')}><svg className="provider-logo apple-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.7 12.8c0-2.1 1.7-3.1 1.8-3.2a4 4 0 0 0-3.1-1.7c-1.3-.1-2.6.8-3.3.8-.7 0-1.7-.8-2.8-.8a4.2 4.2 0 0 0-3.5 2.1c-1.5 2.6-.4 6.4 1 8.5.7 1 1.5 2.1 2.6 2 1 0 1.4-.7 2.7-.7s1.7.7 2.8.7c1.1 0 1.8-1 2.5-2 .8-1.1 1.1-2.2 1.1-2.2s-1.8-.7-1.8-3.5ZM14.6 6.5c.6-.7 1-1.7.9-2.7-.9 0-2 .6-2.7 1.3-.6.7-1.1 1.7-1 2.6 1 0 2.1-.5 2.8-1.2Z"/></svg>Apple</button></div><p className="login-demo-note">{isIndonesian ? 'Akun hanya dapat diakses di perangkat ini.' : 'Account access is limited to this device.'}</p></Card>}
+      {page === 'login' && <Card className="login-card">{loginMode === 'signin' ? <><h2>Login to AIR</h2><p className="muted">Enter your email or phone number and password.</p>{loginMessage && <p className="login-success-note" role="status">{loginMessage}</p>}<form onSubmit={handleDemoLogin}><label>Email or phone number<input className={loginFieldsInvalid.identifier ? 'login-field-invalid' : ''} onChange={() => setLoginFieldsInvalid(current => ({ ...current, identifier: false }))} type="text" name="demo-identifier" placeholder="Enter email or phone number" required autoComplete="off"/></label><label>Password<input className={loginFieldsInvalid.password ? 'login-field-invalid' : ''} onChange={() => setLoginFieldsInvalid(current => ({ ...current, password: false }))} type="password" name="demo-password" placeholder="Enter your password" required autoComplete="current-password"/></label><button className="text-button login-forgot-link" type="button" onClick={showPasswordReset}>Forgot password?</button><button className="primary-button" type="submit">Login</button></form><p className="login-demo-note">Account access is limited to this device.</p></> : <><h2>Change password</h2><DemoPasswordForm defaultIdentifier={profileDetails.email} onSubmit={handleDemoPasswordChange} onCancel={() => setLoginMode('signin')}/></>}</Card>}
+      {page === 'register' && <Card className="login-card register-card"><h2>{isIndonesian ? 'Buat akun AIR' : 'Create your AIR account'}</h2><p className="muted">{isIndonesian ? 'Isi data diri untuk memulai.' : 'Add your details to get started.'}</p><form noValidate onSubmit={handleRegister}><label>{isIndonesian ? 'Nama Lengkap' : 'Full Name'}<input className={registerInvalidFields.name ? 'login-field-invalid' : ''} aria-invalid={registerInvalidFields.name} onChange={() => setRegisterInvalidFields(current => ({ ...current, name: false }))} name="register-name" placeholder={isIndonesian ? 'Nama lengkap Anda' : 'Your full name'} required maxLength={60} autoComplete="name"/></label><label>{isIndonesian ? 'Email' : 'Email'}<input className={registerInvalidFields.email ? 'login-field-invalid' : ''} aria-invalid={registerInvalidFields.email} onChange={() => setRegisterInvalidFields(current => ({ ...current, email: false }))} type="email" name="register-email" placeholder="you@example.com" required maxLength={100} autoComplete="email"/></label><label>{isIndonesian ? 'Nomor Telepon' : 'Phone Number'}<span className="register-phone-field"><select name="register-country-code" aria-label={isIndonesian ? 'Kode negara' : 'Country calling code'} defaultValue="+62">{phoneCountryCodes.map(country => <option key={country.country} value={country.code}>{country.country} ({country.code})</option>)}</select><input type="tel" className={registerInvalidFields.phone ? 'login-field-invalid' : ''} aria-invalid={registerInvalidFields.phone} onChange={() => setRegisterInvalidFields(current => ({ ...current, phone: false }))} name="register-phone" placeholder="812-3456-7890" required maxLength={20} autoComplete="tel-national"/></span></label><label>{isIndonesian ? 'Tinggi Badan (cm)' : 'Height (cm)'}<input type="number" className={registerInvalidFields.height ? 'login-field-invalid' : ''} aria-invalid={registerInvalidFields.height} onChange={() => setRegisterInvalidFields(current => ({ ...current, height: false }))} name="register-height" placeholder={isIndonesian ? 'mis. 170' : 'e.g. 170'} min={100} max={250} step={1} required/></label><label>{isIndonesian ? 'Kata Sandi' : 'Password'}<input type="password" className={registerInvalidFields.password ? 'login-field-invalid' : ''} aria-invalid={registerInvalidFields.password} onChange={() => setRegisterInvalidFields(current => ({ ...current, password: false }))} name="new-password" placeholder={isIndonesian ? 'Kata sandi' : 'Password'} required minLength={8} autoComplete="new-password"/><small className="register-password-hint">{isIndonesian ? 'Minimal 8 karakter, huruf besar dan kecil, angka, serta karakter spesial seperti #, $, dan lainnya.' : 'At least 8 characters, uppercase and lowercase letters, a number, and special characters such as #, $, and others.'}</small></label><label>{isIndonesian ? 'Konfirmasi Kata Sandi' : 'Confirm Password'}<input type="password" className={registerInvalidFields.confirmPassword ? 'login-field-invalid' : ''} aria-invalid={registerInvalidFields.confirmPassword} onChange={() => setRegisterInvalidFields(current => ({ ...current, confirmPassword: false }))} name="confirm-password" placeholder={isIndonesian ? 'Masukkan ulang kata sandi' : 'Re-enter your password'} required minLength={8} autoComplete="new-password"/></label><button className="primary-button" type="submit">{isIndonesian ? 'Daftar' : 'Register'}</button></form><p className="login-demo-note">{isIndonesian ? 'Akun hanya dapat diakses di perangkat ini.' : 'Account access is limited to this device.'}</p></Card>}
+      {page === 'dashboard' && <div className="home-greeting"><div><h1>{greetingFor(localNow.getHours())}, {greetingName}</h1><p>Stay safe today!</p></div></div>}
+    {page === 'dashboard' ? <section className="home-location" aria-label="Forecast location"><div className="home-location-row"><div className="home-location-name"><MapPin size={18}/><span><small>Your current location</small><strong>{activePlace.shortLabel}</strong>{area.data?.display_name && area.data.display_name !== area.data.short_label && <small className="location-full-address">{area.data.display_name}</small>}</span></div><span className="home-date">{localNow.toLocaleDateString(isIndonesian ? 'id-ID' : 'en-GB', { day: 'numeric', month: 'short' })}</span></div><div className="home-location-actions"><button type="button" onClick={detectCurrentLocation} disabled={locating}><Navigation size={13}/>{locating ? 'Finding your location…' : currentCoordinates ? 'Refresh my location' : 'Use my current location'}</button>{currentCoordinates && <small>GPS · ±{Math.round(currentCoordinates.accuracy)} m</small>}</div>{currentLocationError && <p className="location-feedback" role="alert">{currentLocationError}</p>}{currentCoordinates && !areaLabel && <p className="location-feedback" role="status">{area.error ? `Area name unavailable. Using GPS: ${currentCoordinates.latitude.toFixed(4)}, ${currentCoordinates.longitude.toFixed(4)}.` : 'Finding your area name…'}</p>}</section> : ['forecast', 'weekly', 'report', 'map', 'monitor'].includes(page) && <div className="location-select"><MapPin size={15}/><span>{activePlace.shortLabel}</span></div>}
     {page === 'dashboard' && <>
       {forecast.status === 'error' && <div className="home-connection" role="alert"><CloudRain size={20}/><div><strong>{live ? 'Could not refresh your forecast' : 'Forecast is taking a rain check'}</strong><p>{forecast.error}</p>{live && <small>Showing the last available forecast.</small>}<button type="button" onClick={forecast.reload}><RefreshCw size={13}/>Try again</button></div></div>}
       <section className="home-weather" aria-label="Current weather" aria-busy={forecast.status === 'loading'}>
         <div className="home-weather-heading"><span>Today's weather</span><span className="home-live-chip"><i data-ready={Boolean(live) && forecast.status === 'ready'}/>{live ? (forecast.status === 'error' ? 'Last update' : liveStatusLabel) : forecast.status === 'error' ? 'Not connected' : forecast.status === 'waiting' ? 'Location needed' : 'Connecting'}</span></div>
         <div className="home-weather-body"><HomeWeatherArt group={live?.current.weather.group}/><div className="home-temperature"><strong>{live ? Math.round(live.current.temperature) : '—'}<span>°</span></strong><h2>{live ? activeWeather.label : 'Weather on the way'}</h2><p>{live ? `Feels like ${Math.round(live.current.apparent_temperature)}°` : forecast.status === 'waiting' ? 'Choose a location to get started' : forecast.status === 'error' ? 'Live data is unavailable' : 'Checking the skies for you…'}</p></div></div>
-        <button className="home-weather-link" onClick={() => navigate('forecast')}>See your forecast <ChevronRight size={15}/></button>
+        <button className="home-weather-link" onClick={() => navigate('forecast')}>See your forecast <span className="arrow-cue"><ChevronRight size={15}/></span></button>
       </section>
-      <button className="home-risk" data-risk={riskKnown ? currentFloodRisk.toLowerCase() : 'unknown'} onClick={() => navigate('forecast')}><span className="home-risk-icon">{riskKnown && currentFloodRisk === 'Low' ? <ShieldCheck size={23}/> : <TriangleAlert size={23}/>}</span><span><small>Flood risk in your area</small><strong>{riskKnown ? `${currentFloodRisk} risk` : 'Awaiting forecast'}</strong></span><ChevronRight size={17}/></button>
+      <button className="home-risk" data-risk={riskKnown ? currentFloodRisk.toLowerCase() : 'unknown'} onClick={() => navigate('forecast')}><span className="home-risk-icon">{riskKnown && currentFloodRisk === 'Low' ? <ShieldCheck size={23}/> : <TriangleAlert size={23}/>}</span><span><small>Flood risk in your area</small><strong>{riskKnown ? `${currentFloodRisk} risk` : 'Awaiting forecast'}</strong></span><span className="arrow-cue"><ChevronRight size={17}/></span></button>
       <div className="home-readings"><Card><Droplets size={21}/><span>Rainfall now</span><strong>{live ? live.current.precipitation : '—'}<small> mm/h</small></strong><p>{live ? `${live.current.rain_last_24h} mm in 24 hours` : 'Waiting for weather data'}</p></Card><Card><Waves size={21}/><span>River flow</span><strong>{formatFlow(river?.discharge_today)}<small> m³/s</small></strong><p>{river ? 'GloFAS river estimate' : 'No river estimate yet'}</p></Card></div>
       <section className="quick-section"><SectionHeading title="A little help, right here"/><div className="quick-actions">{[{id:'forecast',icon:CloudRain,label:'Forecast'},{id:'map',icon:MapPin,label:'Shelters'},{id:'monitor',icon:House,label:'Monitor'},{id:'report',icon:Activity,label:'Report'}].map(action => <button key={action.id} onClick={() => navigate(action.id)}><span><Icon icon={action.icon} size={23}/></span>{action.label}</button>)}</div></section>
-      <Card className="home-safe-card"><span className="icon-tile green"><House size={23}/></span><div><h3>A little peace of mind</h3><p>Check your location and water-level forecast.</p></div><button className="icon-button" onClick={() => navigate('monitor')} aria-label="Monitor current location"><ChevronRight size={16}/></button></Card>
-      <button className="safety-link" onClick={() => navigate('tips')}><span className="icon-tile blue"><Umbrella size={23}/></span><span><strong>Emergency Guide</strong><small>Stay safe during a flood</small></span><ChevronRight size={16}/></button>
-      <section className="home-forecast"><SectionHeading title="The week ahead"><button className="text-button" onClick={() => navigate('weekly')}>View all<ChevronRight size={14}/></button></SectionHeading>{activeWeekForecast.length ? <div className="week-strip">{activeWeekForecast.slice(0, 7).map((day,i) => <div key={day.date} className={'day-card ' + (i === 0 ? 'selected' : '')} title={`${day.condition} · ${day.floodRisk} flood risk`}><span>{i === 0 ? 'Today' : day.shortDay}</span><WeatherIcon icon={day.icon}/><strong>{day.high}°</strong><small>{day.low}°</small></div>)}</div> : <div className="home-week-empty"><CloudRain size={22}/><span>{forecast.status === 'error' ? 'Your weekly outlook will appear when connected.' : 'Your weekly outlook is on its way.'}</span></div>}</section>
+      <Card className="home-safe-card"><span className="icon-tile green"><House size={23}/></span><div><h3>A little peace of mind</h3><p>Check your location and water-level forecast.</p></div><button className="icon-button" onClick={() => navigate('monitor')} aria-label="Monitor current location"><span className="arrow-cue"><ChevronRight size={16}/></span></button></Card>
+      <button className="safety-link" onClick={() => navigate('tips')}><span className="icon-tile blue"><Umbrella size={23}/></span><span><strong>Emergency Guide</strong><small>Stay safe during a flood</small></span><span className="arrow-cue"><ChevronRight size={16}/></span></button>
+      <section className="home-forecast"><SectionHeading title="The week ahead"><button className="text-button" onClick={() => navigate('weekly')}>View all<span className="arrow-cue"><ChevronRight size={14}/></span></button></SectionHeading>{activeWeekForecast.length ? <div className="week-strip">{activeWeekForecast.slice(0, 7).map((day,i) => <div key={day.date} className={'day-card ' + (i === 0 ? 'selected' : '')} title={`${day.condition} · ${day.floodRisk} flood risk`}><span>{i === 0 ? 'Today' : day.shortDay}</span><WeatherIcon icon={day.icon}/><strong>{day.high}°</strong><small>{day.low}°</small></div>)}</div> : <div className="home-week-empty"><CloudRain size={22}/><span>{forecast.status === 'error' ? 'Your weekly outlook will appear when connected.' : 'Your weekly outlook is on its way.'}</span></div>}</section>
     </>}
     {page === 'forecast' && <div className="detail-grid forecast-detail-grid"><Card><SectionHeading title="Flood Forecast" subtitle={activePlace.shortLabel}/>
       {!live ? <p className="muted">{forecast.status === 'error' ? forecast.error : 'Running the AI flood model on live data…'}</p> : <>
@@ -594,16 +750,16 @@ function App() {
       <div className="forecast-condition-details"><h3>Why this risk level</h3>{live.flood_risk.drivers.map(text => <p className="muted" key={text}>{text}</p>)}{live.notes.map(text => <p className="muted" key={text}><TriangleAlert size={12}/> {text}</p>)}</div>
       </>}</Card></div>}
     {page === 'weekly' && <Card><SectionHeading title="7-Day Forecast" subtitle={`Live forecast · ${activePlace.shortLabel}`}/><div className="forecast-list weekly-forecast-list">{activeWeekForecast.length ? activeWeekForecast.map((day, i) => <div className="weekly-forecast-row" key={day.date} title={`${day.rain} mm rain · river ${formatFlow(day.discharge)} m³/s`}><strong><span>{i === 0 ? 'Today' : day.shortDay}</span><small>{day.shortDate}</small></strong><WeatherIcon icon={day.icon} size={24}/><span className="weekly-weather-condition">{day.condition}<small>{day.rain} mm{day.rainChance != null ? ` · ${day.rainChance}%` : ''}</small></span><span className="weekly-temperatures">{day.high}° / {day.low}°</span><span className="weekly-risk" data-risk={day.floodRisk.toLowerCase()}>{day.floodRisk} risk</span></div>) : <p className="muted">{forecast.error || 'Loading…'}</p>}</div></Card>}
-    {page === 'map' && <ShelterNavigation key={currentCoordinates?.latitude + ',' + currentCoordinates?.longitude} coordinates={currentCoordinates} placeName={activePlace.shortLabel} onLocate={detectCurrentLocation} locating={locating} locationError={currentLocationError}/>}
+    {page === 'map' && <ShelterNavigation key={currentCoordinates?.latitude + ',' + currentCoordinates?.longitude} coordinates={currentCoordinates} placeName={activePlace.shortLabel} onLocate={detectCurrentLocation} locating={locating} locationError={currentLocationError} isIndonesian={isIndonesian}/>}
     {page === 'monitor' && <div className="detail-grid"><Card><SectionHeading title={`Location Monitor · ${activePlace.name}`} subtitle={activePlace.address}/><span className="status-pill blue-pill">{liveStatusLabel}</span><div className="forecast-condition-details"><h3>Weather and flood conditions</h3><div><div><span>Weather</span><strong>{activeWeather.label}</strong></div><div><span>Rainfall</span><strong>{live ? live.current.rain_category : '—'}</strong>{live && <small>{live.current.rain_last_24h} mm in 24 h</small>}</div><div><span>Flood risk</span><strong>{currentFloodRisk}</strong></div><div><span>River flow</span><strong>{formatFlow(river?.discharge_today)} m³/s</strong>{river && <small>Tomorrow: {formatFlow(river.predicted_tomorrow)} m³/s</small>}</div></div></div>{forecast.status === 'error' && <p className="muted">{forecast.error}</p>}</Card><WaterLevelPredictor/></div>}
     {page === 'report' && <Card><SectionHeading title="Flood risk trend" subtitle="Conditions in your selected area"><div className="segmented">{['Daily','Weekly','Monthly'].map(p => <button key={p} className={period === p ? 'selected' : ''} onClick={() => setPeriod(p)}>{p}</button>)}</div></SectionHeading>{!reportData ? <p className="muted">{forecast.error || 'Loading report data…'}</p> : <><div className="bar-chart">{reportData.bars.map((bar, i) => <div key={i}><span style={{ height: `${Math.max(2, bar.value)}%` }} title={bar.title}/><small>{bar.label}</small></div>)}</div><p className="muted">{reportData.unit}</p><div className="report-stats"><div><Droplets/><span>Total rainfall<strong>{reportData.rainTotal.toFixed(0)} mm</strong><small>{reportData.rainNote}</small></span></div><div><Waves/><span>Highest river flow<strong>{reportPeak ? `${formatFlow(reportPeak.discharge)} m³/s` : '—'}</strong><small>{reportPeak ? `On ${formatWeekday(reportPeak.date)}, ${formatShortDate(reportPeak.date)}` : 'No river data'}</small></span></div><div><TriangleAlert/><span>Average flood risk<strong>{reportAverageRisk}</strong><small>Rainfall and river flow vs. local history</small></span></div></div></>}</Card>}
     {page === 'tips' && <div className="detail-grid emergency-guide-grid"><Card className="tips-card"><div className="tips-art"><Umbrella size={86}/><HouseArt/></div><span className="weather-guide-label">Current forecast: {activeWeather.label}</span><h2>{activeWeather.title}</h2><p className="muted">{activeWeather.summary}</p>{activeGuideSteps.map(step => <div className="guide-step" key={step.id}><label className={step.id === 'prepare-kit' ? 'checklist-item prepare-kit-parent' : 'checklist-item'}><input type="checkbox" checked={step.id === 'prepare-kit' ? allKitItemsReady : !!completedGuideSteps[step.id]} readOnly={step.id === 'prepare-kit'} onChange={step.id === 'prepare-kit' ? undefined : () => toggleGuideStep(step.id)}/><span>{step.text}{step.id === 'prepare-kit' && <small className="kit-progress">{completedKitItemCount}/{emergencyKitItems.length} items ready</small>}</span></label>{step.id === 'prepare-kit' && <div className="kit-sublist">{emergencyKitItems.map(item => <label className="kit-checklist-item" key={item.id}><input type="checkbox" checked={!!checkedKitItems[item.id]} onChange={() => toggleKitItem(item.id)}/><span>{item.label}</span></label>)}<p className="kit-storage-note">Keep the kit somewhere every family member can easily reach.</p></div>}</div>)}<button className="primary-button" onClick={() => navigate('map')}><MapPin size={17}/>Find nearest shelter</button></Card></div>}
-    {page === 'alerts' && <div className="detail-grid alerts-grid"><Card className="notification-preference-card"><div className="setting-row"><span><Bell size={19}/>Notifications<small>Turn alerts and reminders on or off</small></span><Toggle label="Notifications" on={notifications} onChange={toggleNotifications}/></div></Card><Card className="notification-list-card"><SectionHeading title="Your notifications" subtitle={todayLabel}><button className="text-button" onClick={() => {setReadNotifications(Object.fromEntries(notificationItems.map(item => [item.id, true]))); notify('All notifications marked as read');}}><CheckCheck size={16}/>Mark all as read</button></SectionHeading><div className="notification-location-select"><MapPin size={15}/><span>{activePlace.shortLabel}</span></div>{notificationItems.map(item => <button className={`alert-item alert-${item.color} ${readNotifications[item.id] ? '' : 'unread'}`} key={item.id} onClick={() => {setReadNotifications(current => ({ ...current, [item.id]: true })); navigate(item.destination);}}><span className={`icon-tile ${item.color}`}><Icon icon={item.icon}/></span><span><strong>{item.title}</strong><p>{item.text}</p><small>{item.time}</small></span><ChevronRight size={18}/></button>)}</Card></div>}
-    {(page === 'settings' || page === 'profile') && <div className="detail-grid"><Card>{page === 'profile' ? <><div className="profile-heading"><span className="avatar large-avatar">{profileInitials}</span><h2>Profile Details</h2></div><div className="profile-details-list"><div className="stat-row"><span>Name</span><strong>{profileDetails.name}</strong></div><div className="stat-row"><span>Email</span><strong>{profileDetails.email}</strong></div><div className="stat-row"><span>Phone number</span><strong>{profileDetails.phone}</strong></div><div className="stat-row"><span>Height</span><strong>{heightCm} cm</strong></div><div className="stat-row"><span>Current location</span><strong>{activePlace.shortLabel}</strong></div></div></> : <SectionHeading title="Preferences" subtitle="Make AIR feel like home."/>}{page === 'settings' && <div className="setting-row"><span><MapPin size={19}/>Current location</span><span>{areaLabel || (currentCoordinates ? 'Detected' : 'Not detected')}</span></div>}{page === 'settings' && <button className="setting-row setting-button" onClick={() => navigate('monitor')}><span><House size={19}/>Location monitoring</span><ChevronRight size={17}/></button>}<button className="setting-row setting-button" onClick={() => setModal('about')}><span><BookOpen size={19}/>About AIR</span><ChevronRight size={17}/></button>{page === 'settings' && <div className="stat-row"><span>App version</span><span className="muted">v1.0.0</span></div>}{page === 'profile' && <><button className="setting-row setting-button profile-action-button" onClick={() => setModal('update-profile')}><span><User size={19}/>Update profile</span><ChevronRight size={17}/></button><button className="setting-row setting-button profile-action-button logout-menu-button" onClick={() => setModal('logout')}><span><LogOut size={19}/>Log out</span><ChevronRight size={17}/></button></>}</Card></div>}
-    {!['login', 'register', 'auth-choice', 'welcome'].includes(page) && <footer><ShieldCheck size={12}/><span>AIR · Predict early. Stay ready. Stay safe.</span><small>{live ? `Live weather & GloFAS river data · AI forecast · updated ${new Date(live.generated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : liveStatusLabel}</small></footer>}</main></div>
-    {!['login', 'register', 'auth-choice', 'welcome'].includes(page) && <nav className="mobile-bottom-nav" aria-label="Main navigation">{[{id:'dashboard',icon:Home,label:'Home'},{id:'map',icon:Map,label:'Map'},{id:'alerts',icon:Bell,label:'Alert'},{id:'profile',icon:User,label:'Profile'}].map(n => <button key={n.id} onClick={() => navigate(n.id)} className={page === n.id ? 'active' : ''} aria-current={page === n.id ? 'page' : undefined}><span><Icon icon={n.icon} size={22}/>{n.id === 'alerts' && !allNotificationsRead && notifications && <i/>}</span><span>{n.label}</span></button>)}</nav>}
-    {toast && <div className="toast" role="status"><Check size={18}/>{toast}</div>}
-    {modal && <div className="modal-backdrop" onClick={() => setModal(null)}><section className="modal" role="dialog" aria-modal="true" aria-label={modal === 'update-profile' ? 'Update profile' : modal === 'profile-change-password' ? 'Change password' : modal === 'logout' ? 'Confirm logout' : 'Information'} onClick={e => e.stopPropagation()}><button className="modal-close icon-button" onClick={() => setModal(null)} aria-label="Close dialog"><X size={20}/></button>{modal === 'update-profile' ? <><h2>Update profile</h2><p className="muted">Edit your profile details.</p><form onSubmit={saveProfile}><label>Name<input name="profile-name" defaultValue={profileDetails.name} autoComplete="off" required maxLength={60}/></label><label>Email<input type="email" name="profile-email" defaultValue={profileDetails.email} autoComplete="off" required maxLength={100}/></label><label>Phone number<input name="profile-phone" defaultValue={profileDetails.phone} autoComplete="off" required maxLength={30}/></label><label>Height (cm)<input type="number" name="height" defaultValue={heightCm} min={100} max={250} step={1} required/></label><button className="setting-row setting-button profile-action-button" type="button" onClick={() => setModal('profile-change-password')}><span><ShieldCheck size={19}/>Change password</span><ChevronRight size={17}/></button><button className="primary-button" type="submit">Save changes</button></form></> : modal === 'profile-change-password' ? <><h2>Change password</h2><DemoPasswordForm defaultIdentifier={profileDetails.email} onSubmit={handleDemoPasswordChange} onCancel={() => setModal('update-profile')} onCancelLabel="Back to Update profile"/></> : modal === 'logout' ? <><span className="icon-tile pale-red"><LogOut size={20}/></span><h2>Log out?</h2><p className="muted">You will return to account choices. Your account remains available on this device.</p><div className="logout-actions"><button className="secondary-button" onClick={() => setModal(null)}>Cancel</button><button className="logout-confirm" onClick={signOut}><LogOut size={16}/>Log out</button></div></> : <><span className="icon-tile blue"><Waves/></span><h2>About AIR</h2><p className="muted">Predict early. Stay ready. Stay safe.</p><p>AIR helps you understand flood risk, view weather forecasts, find shelters, and monitor your home—all in one app.</p><div className="info-box">Flood risk comes from AIR's XGBoost river-flow model running on live Open-Meteo weather and GloFAS river data, combined with BMKG rainfall categories. Shelter navigation uses OpenStreetMap and OSRM; the uploaded Dijkstra scenario is a simulation. Forecasts use your current device location.</div><p className="muted">Version 1.0.0</p></>}</section></div>}
+    {page === 'alerts' && <div className="detail-grid alerts-grid"><Card className="notification-preference-card"><div className="setting-row"><span><Bell size={19}/>Notifications<small>Turn alerts and reminders on or off</small></span><Toggle label="Notifications" on={notifications} onChange={toggleNotifications}/></div></Card><Card className="notification-list-card"><SectionHeading title="Your notifications" subtitle={todayLabel}><button className="text-button" onClick={() => {setReadNotifications(Object.fromEntries(notificationItems.map(item => [item.id, true]))); notify('All notifications marked as read');}}><CheckCheck size={16}/>Mark all as read</button></SectionHeading><div className="notification-location-select"><MapPin size={15}/><span>{activePlace.shortLabel}</span></div>{notificationItems.map(item => <button className={`alert-item alert-${item.color} ${readNotifications[item.id] ? '' : 'unread'}`} key={item.id} onClick={() => {setReadNotifications(current => ({ ...current, [item.id]: true })); navigate(item.destination);}}><span className={`icon-tile ${item.color}`}><Icon icon={item.icon}/></span><span><strong>{item.title}</strong><p>{item.text}</p><small>{item.time}</small></span><span className="arrow-cue"><ChevronRight size={18}/></span></button>)}</Card></div>}
+    {(page === 'settings' || page === 'profile') && <div className="detail-grid"><Card className={page === 'profile' ? 'profile-card' : ''}>{page === 'profile' ? <><div className="profile-heading"><button className="avatar large-avatar profile-photo-picker" type="button" onClick={() => profilePhotoInput.current?.click()} aria-label={isIndonesian ? 'Ubah foto profil' : 'Change profile photo'}>{profilePhoto ? <img src={profilePhoto} alt=""/> : profileInitials}<span className="profile-photo-edit"><Camera size={15}/></span></button><input ref={profilePhotoInput} className="profile-photo-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label={isIndonesian ? 'Pilih foto profil' : 'Choose a profile photo'} onChange={handleProfilePhotoChange}/><h2>Profile Details</h2><button className="text-button profile-photo-change" type="button" onClick={() => profilePhotoInput.current?.click()}>{isIndonesian ? (profilePhoto ? 'Ubah foto profil' : 'Tambah foto profil') : (profilePhoto ? 'Change profile photo' : 'Add profile photo')}</button></div><div className="profile-details-list"><div className="stat-row"><span>Name</span><strong>{profileDetails.name}</strong></div><div className="stat-row"><span>Email</span><strong>{profileDetails.email}</strong></div><div className="stat-row"><span>Phone number</span><strong>{profileDetails.phone}</strong></div><div className="stat-row"><span>Height</span><strong>{heightCm} cm</strong></div><div className="stat-row"><span>Current location</span><strong>{activePlace.shortLabel}</strong></div></div><div className="profile-preferences"><label className="profile-preference"><span>{isIndonesian ? 'Bahasa' : 'Language'}</span><ProfileDropdown value={language} label={isIndonesian ? 'Bahasa' : 'Language'} options={[{ value: 'id', label: 'Indonesia' }, { value: 'en', label: 'English' }]} onChange={nextLanguage => { setLanguage(nextLanguage); localStorage.setItem('air-language', nextLanguage); }}/></label><label className="profile-preference"><span>{isIndonesian ? 'Tampilan' : 'Appearance'}</span><ProfileDropdown value={themeMode} label={isIndonesian ? 'Tampilan' : 'Appearance'} options={[{ value: 'default', label: 'Default' }, { value: 'light', label: isIndonesian ? 'Terang' : 'Light' }, { value: 'dark', label: isIndonesian ? 'Gelap' : 'Dark' }]} onChange={nextMode => { setThemeMode(nextMode); localStorage.setItem('air-theme-mode', nextMode); }}/></label></div></> : <SectionHeading title="Preferences" subtitle="Make AIR feel like home."/>}{page === 'settings' && <div className="setting-row"><span><MapPin size={19}/>Current location</span><span>{areaLabel || (currentCoordinates ? 'Detected' : 'Not detected')}</span></div>}{page === 'settings' && <button className="setting-row setting-button" onClick={() => navigate('monitor')}><span><House size={19}/>Location monitoring</span><span className="arrow-cue"><ChevronRight size={17}/></span></button>}<button className="setting-row setting-button" onClick={() => setModal('about')}><span><BookOpen size={19}/>About AIR</span><span className="arrow-cue"><ChevronRight size={17}/></span></button>{page === 'settings' && <div className="stat-row"><span>App version</span><span className="muted">v1.0.0</span></div>}{page === 'profile' && <><button className="setting-row setting-button profile-action-button" onClick={() => setModal('update-profile')}><span><User size={19}/>Update profile</span><span className="arrow-cue"><ChevronRight size={17}/></span></button><button className="setting-row setting-button profile-action-button" onClick={() => setModal('logout')}><span><LogOut size={19}/>Log out</span><span className="arrow-cue"><ChevronRight size={17}/></span></button></>}</Card></div>}
+    {!['login', 'register', 'auth-choice', 'welcome'].includes(page) && <footer><ShieldCheck size={12}/><span>AIR · Predict early. Stay ready. Stay safe.</span><small>{live ? `Live weather & GloFAS river data · AI forecast · updated ${new Date(live.generated_at).toLocaleTimeString(isIndonesian ? 'id-ID' : 'en-US', { hour: '2-digit', minute: '2-digit' })}` : liveStatusLabel}</small></footer>}</main></div>
+    {!['login', 'register', 'auth-choice', 'welcome'].includes(page) && <nav className="mobile-bottom-nav" aria-label="Main navigation">{[{id:'dashboard',icon:Home,label:'Home'},{id:'map',icon:Map,label:'Map'},{id:'alerts',icon:Bell,label:'Alert'},{id:'profile',icon:User,label:language === 'id' ? 'Profil' : 'Profile'}].map(n => <button key={n.id} onClick={() => navigate(n.id)} className={page === n.id ? 'active' : ''} aria-current={page === n.id ? 'page' : undefined}><span><Icon icon={n.icon} size={22}/>{n.id === 'alerts' && !allNotificationsRead && notifications && <i/>}</span><span>{n.label}</span></button>)}</nav>}
+    {toast && <div className={`toast${toastError ? ' toast-error' : ''}`} role={toastError ? 'alert' : 'status'}>{toastError ? <TriangleAlert size={20} /> : <Check size={18} />}{toast}</div>}
+    {modal && <div className="modal-backdrop" onClick={() => setModal(null)}><section className="modal" role="dialog" aria-modal="true" aria-label={modal === 'update-profile' ? 'Update profile' : modal === 'profile-change-password' ? 'Change password' : modal === 'logout' ? 'Confirm logout' : 'Information'} onClick={e => e.stopPropagation()}><button className="modal-close icon-button" onClick={() => setModal(null)} aria-label="Close dialog"><X size={20}/></button>{modal === 'update-profile' ? <><h2>Update profile</h2><p className="muted">Edit your profile details.</p><form onSubmit={saveProfile}><label>Name<input name="profile-name" defaultValue={profileDetails.name} autoComplete="off" required maxLength={60}/></label><label>Email<input type="email" name="profile-email" defaultValue={profileDetails.email} autoComplete="off" required maxLength={100}/></label><label>Phone number<input name="profile-phone" defaultValue={profileDetails.phone} autoComplete="off" required maxLength={30}/></label><label>Height (cm)<input type="number" name="height" defaultValue={heightCm} min={100} max={250} step={1} required/></label><button className="setting-row setting-button profile-action-button" type="button" onClick={() => setModal('profile-change-password')}><span><ShieldCheck size={19}/>Change password</span><span className="arrow-cue"><ChevronRight size={17}/></span></button><button className="primary-button" type="submit">Save changes</button></form></> : modal === 'profile-change-password' ? <><h2>Change password</h2><DemoPasswordForm defaultIdentifier={profileDetails.email} onSubmit={handleDemoPasswordChange} onCancel={() => setModal('update-profile')} onCancelLabel="Back to Update profile"/></> : modal === 'logout' ? <><span className="icon-tile pale-red"><LogOut size={20}/></span><h2>Log out?</h2><p className="muted">You will return to account choices. Your account remains available on this device.</p><div className="logout-actions"><button className="secondary-button" onClick={() => setModal(null)}>Cancel</button><button className="logout-confirm" onClick={signOut}><LogOut size={16}/>Log out</button></div></> : <><span className="icon-tile blue"><Waves/></span><h2>About AIR</h2><p className="muted">Predict early. Stay ready. Stay safe.</p><p>AIR helps you understand flood risk, view weather forecasts, find shelters, and monitor your home—all in one app.</p><div className="info-box">Flood risk comes from AIR's XGBoost river-flow model running on live Open-Meteo weather and GloFAS river data, combined with BMKG rainfall categories. Shelter navigation uses OpenStreetMap and OSRM; the uploaded Dijkstra scenario is a simulation. Forecasts use your current device location.</div></>}</section></div>}
 
   </div>;
 }
