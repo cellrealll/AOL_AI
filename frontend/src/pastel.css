@@ -2,7 +2,22 @@
 :root{color:#233f68;--primary:#488fff;--secondary:#7087a5;--border:#e4eefb}
 body{background:radial-gradient(ellipse at 15% 10%,#fff9 0,transparent 45%),radial-gradient(ellipse at 90% 90%,#9dc7ff80,transparent 50%),#daeaff}
 .app-shell{border:7px solid #ffffffd9;border-radius:42px;background:linear-gradient(165deg,#e5f2ff,#f3f8ff 65%,#eaf3ff);box-shadow:0 26px 80px #4775b52b,0 6px 16px #7096c71c}
-.main-shell{background:radial-gradient(ellipse at 85% 0%,#c8e4ff77,transparent 50%)}
+.main-shell{position:relative;z-index:2;background:radial-gradient(ellipse at 85% 0%,#c8e4ff77,transparent 50%)}
+.rain-overlay{position:absolute;inset:-35px 0;z-index:3;overflow:hidden;pointer-events:none;opacity:.27}
+.rain-overlay::before,.rain-overlay::after{content:"";position:absolute;inset:-50px 0;background-image:linear-gradient(198deg,transparent 0 48%,#e8f5ff9c 49%,#e8f5ff9c 50%,transparent 51%);background-size:31px 54px;animation:air-rain-fall 1.45s linear infinite}
+.rain-overlay::after{inset:-70px -15px;background-position:13px 19px;background-size:47px 68px;opacity:.65;animation-duration:1.9s}
+.app-shell[data-rain="heavy"] .rain-overlay{opacity:.36}
+.app-shell[data-rain="heavy"] .rain-overlay::before{background-size:19px 36px;animation-duration:.72s}
+.app-shell[data-rain="heavy"] .rain-overlay::after{background-size:28px 45px;animation-duration:.96s;opacity:.8}
+/* Gentle drizzle: sparse, small droplets that fall slowly with only a slight breeze. */
+.app-shell[data-rain="light"] .rain-overlay{opacity:.24}
+.app-shell[data-rain="light"] .rain-overlay::before,.app-shell[data-rain="light"] .rain-overlay::after{inset:-36px 0;background-image:radial-gradient(ellipse 1.25px 3.5px at center,#b9e4ffb8 0 70%,transparent 76%);background-size:118px 156px;animation:air-drizzle-fall 3.4s ease-in infinite}
+.app-shell[data-rain="light"] .rain-overlay::after{inset:-82px -24px;background-position:47px 31px;background-size:163px 191px;opacity:.45;animation-duration:4.2s;animation-delay:-1.8s}
+.app-shell[data-theme="light"][data-rain="light"] .rain-overlay{z-index:3;opacity:.58}
+.app-shell[data-theme="light"][data-rain="light"] .rain-overlay::before,.app-shell[data-theme="light"][data-rain="light"] .rain-overlay::after{background-image:radial-gradient(ellipse 1.4px 4px at center,#3986c9e8 0 72%,transparent 80%)}
+@keyframes air-drizzle-fall{0%{transform:translate3d(-1px,-22px,0);opacity:.25}20%{opacity:.8}75%{opacity:.8}100%{transform:translate3d(2px,22px,0);opacity:.15}}
+@keyframes air-rain-fall{from{transform:translate3d(0,-34px,0)}to{transform:translate3d(-8px,34px,0)}}
+@media(prefers-reduced-motion:reduce){.rain-overlay::before,.rain-overlay::after{animation:none}}
 .phone-status{height:30px}.topbar{padding:10px 19px 13px;min-height:64px}
 main{padding:4px 19px 24px}.air-brand{font-size:24px;letter-spacing:1px}.air-brand small{font-size:9px;letter-spacing:0}.air-brand-mark{width:40px;height:38px}
 .icon-button{background:#ffffffbd;box-shadow:0 3px 9px #4d7cb308;border:1px solid #fff}.avatar{background:linear-gradient(145deg,#b5dcff,#619fff);box-shadow:0 3px 10px #699bdd25}
@@ -40,6 +55,7 @@ main{padding:4px 19px 24px}.air-brand{font-size:24px;letter-spacing:1px}.air-bra
 .forecast-condition-details>p.muted svg{vertical-align:-1px;color:#c88a2a}
 .login-card input.login-field-invalid{border-color:#d94a45;background:#fff1f0;box-shadow:0 0 0 2px #d94a4526}.login-card input.login-field-invalid:focus{outline:2px solid #d94a4580;outline-offset:1px}
 .auth-provider-divider{display:flex;align-items:center;gap:10px;margin:17px 0 12px;color:#8799af;font-size:10px}.auth-provider-divider:before,.auth-provider-divider:after{content:'';height:1px;flex:1;background:#e3edf8}.auth-provider-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.auth-provider-button{min-height:41px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #d9e6f5;border-radius:12px;background:#fff;color:#395575;font-size:11px;font-weight:600}.auth-provider-button:hover{background:#f4f8fe;border-color:#b9d3f3}.provider-mark{width:18px;height:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:800}.google-mark{font-size:17px;color:#4285f4}.sso-mark{color:#5687c7}.microsoft-mark{display:grid;grid-template-columns:7px 7px;grid-template-rows:7px 7px;gap:2px}.microsoft-mark i{display:block;background:#f25022}.microsoft-mark i:nth-child(2){background:#7fba00}.microsoft-mark i:nth-child(3){background:#00a4ef}.microsoft-mark i:nth-child(4){background:#ffb900}.apple-mark{border-radius:50%;background:#252a31;color:#fff;font-size:0;position:relative}.apple-mark:after{content:'A';font-size:11px;font-weight:700}
+.auth-provider-google{display:flex;min-width:0;min-height:41px;align-items:center;justify-content:center;overflow:hidden;border-radius:12px}.auth-provider-google>div{width:100%!important}
 .provider-logo{width:18px;height:18px;display:block;flex:0 0 18px}.sso-logo{color:#5687c7}.apple-logo{color:#252a31}
 .welcome-screen{position:relative}.register-phone-field{display:flex;align-items:stretch;gap:7px;width:100%;min-width:0}.register-phone-field select{flex:0 1 45%;min-width:0;max-width:145px;min-height:46px;border:1px solid #a9c9f1;border-radius:15px;background:#e8f2ff;padding:0 10px;color:#31567f;font:inherit;font-size:12px;font-weight:650;box-shadow:0 2px 6px #548ac715}.register-phone-field input:not([type=checkbox]){flex:1;width:1%;min-width:0}.register-card input.login-field-invalid{border-color:#d94a45;background:#fff1f0;box-shadow:0 0 0 2px #d94a4526}.register-card input.login-field-invalid:focus{outline:2px solid #d94a4580;outline-offset:1px}
 .auth-topbar-back{margin-right:2px;background:#fff;color:#4c82c4;box-shadow:0 2px 8px #477fb515}

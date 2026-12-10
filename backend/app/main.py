@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import logging
 from contextlib import asynccontextmanager
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -15,13 +15,19 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
-from . import config, navigation, sources
+from . import config, navigation, provider_auth, sources
 from .forecast import OutsideCoverage, build_forecast
 from .model_registry import ModelRegistry
 from .water_level import predict_water_level
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("air")
+
+
+class ProviderCredentialRequest(BaseModel):
+    credential: str = Field(..., min_length=32, max_length=16384)
+    nonce: str = Field(..., min_length=16, max_length=256)
+    name: str | None = Field(None, max_length=120)
 
 
 @asynccontextmanager
@@ -68,6 +74,32 @@ def health(request: Request):
         },
         "errors": models.errors,
     }
+
+
+@app.get("/api/auth/providers")
+def auth_providers():
+    return {
+        "googleClientId": config.GOOGLE_CLIENT_ID,
+        "appleClientId": config.APPLE_CLIENT_ID,
+        "appleRedirectUri": config.APPLE_REDIRECT_URI,
+    }
+
+
+@app.post("/api/auth/nonce")
+def auth_nonce():
+    return {"nonce": provider_auth.issue_nonce()}
+
+
+@app.post("/api/auth/{provider}")
+def provider_sign_in(provider: Literal["google", "apple"], body: ProviderCredentialRequest):
+    try:
+        user = provider_auth.verify_provider_identity(provider, body.credential, body.nonce, body.name)
+    except provider_auth.ProviderNotConfigured:
+        key_name = "AIR_GOOGLE_CLIENT_ID" if provider == "google" else "AIR_APPLE_CLIENT_ID"
+        raise HTTPException(status_code=503, detail=f"{provider.title()} sign-in is not configured. Set {key_name} on the backend.")
+    except provider_auth.InvalidProviderCredential:
+        raise HTTPException(status_code=401, detail="The provider could not verify this sign-in. Please try again.")
+    return {"user": user}
 
 
 @app.get("/api/models")
@@ -154,6 +186,20 @@ def shelter_route(lat: Annotated[float, Query(ge=-90, le=90)],
     result = navigation.road_route(lat, lon, shelter_id, radius)
     if result is None:
         raise HTTPException(status_code=404, detail="No road route is available for this place. Choose another destination.")
+    return result
+
+
+@app.get("/api/navigation/directions")
+def navigation_directions(lat: Annotated[float, Query(ge=-90, le=90)],
+                          lon: Annotated[float, Query(ge=-180, le=180)],
+                          dest_lat: Annotated[float, Query(ge=-90, le=90)],
+                          dest_lon: Annotated[float, Query(ge=-180, le=180)],
+                          destination_name: Annotated[str, Query(min_length=1, max_length=120)] = "Selected destination"):
+    _check_indonesia(lat, lon)
+    _check_indonesia(dest_lat, dest_lon)
+    result = navigation.road_route_between(lat, lon, dest_lat, dest_lon, destination_name)
+    if result is None:
+        raise HTTPException(status_code=404, detail="No driving route is available for this destination.")
     return result
 
 

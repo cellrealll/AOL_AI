@@ -31,6 +31,16 @@ export const fetchNearbyShelters = (coords, radius, signal) =>
   request(`/api/shelters/nearby?lat=${coords.latitude}&lon=${coords.longitude}&radius=${radius}`, { signal });
 export const fetchShelterRoute = (coords, id, radius, signal) =>
   request(`/api/shelters/route?lat=${coords.latitude}&lon=${coords.longitude}&shelter_id=${encodeURIComponent(id)}&radius=${radius}`, { signal });
+export const fetchDrivingDirections = (origin, destination, signal) => {
+  const params = new URLSearchParams({
+    lat: origin.latitude,
+    lon: origin.longitude,
+    dest_lat: destination.latitude,
+    dest_lon: destination.longitude,
+    destination_name: destination.name,
+  });
+  return request(`/api/navigation/directions?${params}`, { signal });
+};
 export const fetchRouteSimulation = signal => request('/api/navigation/demo', { signal });
 
 export function useAreaName(coordinates) {

@@ -77,28 +77,35 @@ def road_route(lat: float, lon: float, shelter_id: str, radius: int = 5000) -> d
         return None
 
     def lookup():
-        coordinates = f"{lon},{lat};{place['longitude']},{place['latitude']}"
-        payload = sources._get_json(f"{config.OSRM_URL}/route/v1/driving/{coordinates}",
-            {"geometries": "geojson", "overview": "full", "steps": "true", "radiuses": "1000;1000"})
-        if payload.get("code") != "Ok" or not payload.get("routes"):
-            return None
-        route = payload["routes"][0]
-        steps = []
-        for leg in route.get("legs", []):
-            for step in leg.get("steps", []):
-                maneuver = step.get("maneuver", {})
-                action = maneuver.get("type", "continue").replace("_", " ")
-                modifier = maneuver.get("modifier", "")
-                text = " ".join(part for part in (action.capitalize(), modifier, f"onto {step['name']}" if step.get("name") else "") if part)
-                steps.append({"instruction": text, "distance_m": round(step.get("distance", 0)),
-                    "duration_s": round(step.get("duration", 0))})
-        return {"destination": place, "origin": {"latitude": lat, "longitude": lon},
-            "geometry": route["geometry"], "distance_m": round(route["distance"]),
-            "duration_s": round(route["duration"]), "mode": "driving", "steps": steps,
-            "source": "OSRM / OpenStreetMap", "flood_aware": False,
-            "notice": "Road route only; flooding and live closures are not included. Confirm conditions before travelling."}
+        return road_route_between(lat, lon, place["latitude"], place["longitude"], place)
 
     return sources.cache.get_or_set(("road-route", lat, lon, shelter_id, radius), config.LIVE_TTL_S, lookup)
+
+
+def road_route_between(lat: float, lon: float, dest_lat: float, dest_lon: float, destination_name: str) -> dict | None:
+    """Build turn-by-turn driving directions between two known coordinates."""
+    coordinates = f"{lon},{lat};{dest_lon},{dest_lat}"
+    payload = sources._get_json(f"{config.OSRM_URL}/route/v1/driving/{coordinates}",
+        {"geometries": "geojson", "overview": "full", "steps": "true", "radiuses": "1000;1000"})
+    if payload.get("code") != "Ok" or not payload.get("routes"):
+        return None
+    route = payload["routes"][0]
+    steps = []
+    for leg in route.get("legs", []):
+        for step in leg.get("steps", []):
+            maneuver = step.get("maneuver", {})
+            action = maneuver.get("type", "continue").replace("_", " ")
+            modifier = maneuver.get("modifier", "")
+            instruction = " ".join(part for part in (action.capitalize(), modifier, f"onto {step['name']}" if step.get("name") else "") if part)
+            steps.append({"instruction": instruction, "distance_m": round(step.get("distance", 0)),
+                "duration_s": round(step.get("duration", 0))})
+    destination = destination_name if isinstance(destination_name, dict) else {
+        "name": destination_name, "latitude": dest_lat, "longitude": dest_lon}
+    return {"destination": destination, "origin": {"latitude": lat, "longitude": lon},
+        "geometry": route["geometry"], "distance_m": round(route["distance"]),
+        "duration_s": round(route["duration"]), "mode": "driving", "steps": steps,
+        "source": "OSRM / OpenStreetMap", "flood_aware": False,
+        "notice": "Road route only; flooding and live closures are not included. Confirm conditions before travelling."}
 
 
 def demo_scenario() -> dict:

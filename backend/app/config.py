@@ -42,3 +42,8 @@ CLIMATOLOGY_TTL_S = 24 * 60 * 60
 GEOCODE_TTL_S = 7 * 24 * 60 * 60
 
 CORS_ORIGINS = [o.strip() for o in os.environ.get("AIR_CORS_ORIGINS", "*").split(",") if o.strip()]
+
+# Optional OAuth identity providers. Set these on the backend deployment.
+GOOGLE_CLIENT_ID = os.environ.get("AIR_GOOGLE_CLIENT_ID", "").strip()
+APPLE_CLIENT_ID = os.environ.get("AIR_APPLE_CLIENT_ID", "").strip()
+APPLE_REDIRECT_URI = os.environ.get("AIR_APPLE_REDIRECT_URI", "").strip()

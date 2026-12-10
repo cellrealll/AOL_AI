@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BatteryFull, Signal, Activity, Bell, BookOpen, Camera, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, Cloud, CloudLightning, CloudRain, Droplets, Home, House, LogOut, Map, MapPin, Navigation, RefreshCw, Settings, ShieldCheck, Sun, TriangleAlert, Umbrella, User, Waves, Wifi, X } from 'lucide-react';
+import { BatteryFull, Signal, Activity, Bell, BookOpen, Camera, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, Cloud, CloudLightning, CloudRain, Droplets, Home, House, LogOut, Map, MapPin, Navigation, RefreshCw, Settings, ShieldCheck, Sun, TriangleAlert, Umbrella, User, Waves, Wifi, X, Trash2 } from 'lucide-react';
 import airLogo from './air-logo.svg';
 import airLogoDark from './air-logo-dark.svg';
 import ShelterNavigation from './ShelterNavigation.jsx';
@@ -10,6 +10,34 @@ import './mobile.css';
 import './pastel.css';
 import './home.css';
 import './discharge-chart.css';
+
+function loadExternalScript(src, isReady) {
+  if (isReady()) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    let script = document.querySelector(`script[src="${src}"]`);
+    if (!script) {
+      script = document.createElement('script');
+      script.src = src;
+      script.async = true;
+      document.head.appendChild(script);
+    }
+    script.addEventListener('load', resolve, { once: true });
+    script.addEventListener('error', () => reject(new Error('Could not load the sign-in provider. Check your internet connection.')), { once: true });
+  });
+}
+
+function createOAuthNonce() {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+async function requestOAuthNonce() {
+  const response = await fetch('/api/auth/nonce', { method: 'POST' });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok || typeof body.nonce !== 'string') throw new Error(body.detail || 'Could not start secure sign-in.');
+  return body.nonce;
+}
 
 const currentLocation = { id: 'current', name: 'Current Location', city: 'Device location', shortLabel: 'Current Location', address: '', primary: false, mapLabels: ['CURRENT AREA', 'GPS LOCATION', 'NEARBY AREA'] };
 const demoPhoneNumber = '+62 812-0000-0000';
@@ -264,7 +292,7 @@ function DemoPasswordForm({ defaultIdentifier, onSubmit, onCancel, onCancelLabel
   return <>
     <p className="muted">Enter the email address or phone number linked to your account.</p>
     <form onSubmit={onSubmit}>
-      <label>Email or phone number<input type="text" name="reset-identifier" defaultValue={defaultIdentifier} placeholder="Enter email or phone number" required autoComplete="off"/></label>
+      <label>{isIndonesian ? 'Email atau nomor telepon' : 'Email or phone number'}<input type="text" name="reset-identifier" defaultValue={defaultIdentifier} placeholder={isIndonesian ? 'Masukkan email atau nomor telepon' : 'Enter email or phone number'} required autoComplete="off"/></label>
       <label>New password<input type="password" name="new-password" placeholder="Password" required minLength={8} autoComplete="new-password"/></label>
       <label>Confirm new password<input type="password" name="confirm-password" placeholder="Re-enter new password" required minLength={8} autoComplete="new-password"/></label>
       <button className="primary-button" type="submit">Change password</button>
@@ -295,11 +323,11 @@ function ProfileDropdown({ value, options, label, onChange }) {
 function HomeWeatherArt({ group }) {
   const rainy = ['rain', 'light_rain', 'heavy_rain', 'thunderstorm'].includes(group);
   return <svg className="home-weather-art" viewBox="0 0 160 135" aria-hidden="true">
-    <defs><linearGradient id="home-cloud" x2=".3" y2="1"><stop stopColor="#fff"/><stop offset="1" stopColor="#d8ecff"/></linearGradient><linearGradient id="home-drop" x2="1" y2="1"><stop stopColor="#8be2ff"/><stop offset="1" stopColor="#3286e9"/></linearGradient></defs>
+    <defs><linearGradient id="home-cloud" x2=".3" y2="1"><stop stopColor="#fff"/><stop offset="1" stopColor="#d8ecff"/></linearGradient><linearGradient id="home-drop" x2="1" y2="1"><stop stopColor="#d8f5ff"/><stop offset=".42" stopColor="#58b9f4"/><stop offset="1" stopColor="#2670d4"/></linearGradient></defs>
     {group === 'clear' && <g fill="#ffe391" stroke="#ffe391" strokeWidth="4" strokeLinecap="round"><circle cx="111" cy="39" r="23"/><path d="M111 6V0M139 16l5-5M145 39h8M85 15l-5-5M78 38h-7"/></g>}
     <path d="M35 91C10 91 9 56 32 53C35 20 77 17 91 43C109 29 135 43 134 61C157 66 149 94 129 94Z" fill="url(#home-cloud)" stroke="#ffffffa6" strokeWidth="2"/>
     <g fill="#375b8a"><ellipse cx="63" cy="66" rx="3" ry="4"/><ellipse cx="100" cy="66" rx="3" ry="4"/></g><path d="M75 75q7 7 14 0" fill="none" stroke="#375b8a" strokeWidth="2.5" strokeLinecap="round"/><g fill="#ffb3c3" opacity=".8"><ellipse cx="54" cy="75" rx="7" ry="4"/><ellipse cx="109" cy="75" rx="7" ry="4"/></g>
-    {rainy && <g fill="url(#home-drop)"><path d="M44 100q-15 18-5 22q14 4 5-22"/><path d="M80 106q-15 18-5 22q14 4 5-22"/><path d="M117 100q-15 18-5 22q14 4 5-22"/></g>}
+    {rainy && <g fill="url(#home-drop)" stroke="#eaf8ff" strokeWidth="1.8" strokeLinejoin="round" style={{ filter: 'drop-shadow(0 1px 1.5px #174b8d66)' }}><path d="M44 100q-15 18-5 22q14 4 5-22"/><path d="M80 106q-15 18-5 22q14 4 5-22"/><path d="M117 100q-15 18-5 22q14 4 5-22"/></g>}
   </svg>;
 }
 function App() {
@@ -311,18 +339,38 @@ function App() {
   }, []);
   const [page, setPage] = useState(() => {
     if (localStorage.getItem('air-onboarding-complete') !== 'true') return 'welcome';
-    return localStorage.getItem(demoAccountStorageKey) && localStorage.getItem('air-demo-session') === 'true' ? 'dashboard' : 'auth-choice';
+    const savedAccount = localStorage.getItem(demoAccountStorageKey) || localStorage.getItem('air-provider-account');
+    return savedAccount && localStorage.getItem('air-demo-session') === 'true' ? 'dashboard' : 'auth-choice';
   });
   const [profileDetails, setProfileDetails] = useState(getStoredProfileDetails);
   const [profilePhoto, setProfilePhoto] = useState(() => localStorage.getItem('air-profile-photo') || '');
+  const [profilePhotoDraft, setProfilePhotoDraft] = useState('');
+  const [profilePhotoZoom, setProfilePhotoZoom] = useState(1);
+  const [profilePhotoX, setProfilePhotoX] = useState(50);
+  const [profilePhotoY, setProfilePhotoY] = useState(0);
+  const profilePhotoDrag = useRef(null);
   const profilePhotoInput = useRef(null);
   const [language, setLanguage] = useState(() => localStorage.getItem('air-language') || 'en');
   const [themeMode, setThemeMode] = useState(() => ['default', 'light', 'dark'].includes(localStorage.getItem('air-theme-mode')) ? localStorage.getItem('air-theme-mode') : 'default');
   const isIndonesian = language === 'id';
   const [registerInvalidFields, setRegisterInvalidFields] = useState({});
   const [loginMode, setLoginMode] = useState('signin');
-  const [hasDemoAccount, setHasDemoAccount] = useState(() => localStorage.getItem(demoAccountStorageKey) !== null);
+  const [hasDemoAccount, setHasDemoAccount] = useState(() => localStorage.getItem(demoAccountStorageKey) !== null || localStorage.getItem('air-provider-account') !== null);
+  const [authProviders, setAuthProviders] = useState(null);
+  const [providerBusy, setProviderBusy] = useState(false);
+  const googleButtonRef = useRef(null);
+  const googleNonceRef = useRef('');
+  const appleStateRef = useRef('');
+  const providerLoginRef = useRef(null);
   const [loginMessage, setLoginMessage] = useState('');
+  useEffect(() => {
+    let active = true;
+    fetch('/api/auth/providers')
+      .then(response => { if (!response.ok) throw new Error('Sign-in configuration unavailable.'); return response.json(); })
+      .then(configuration => { if (active) setAuthProviders(configuration); })
+      .catch(() => { if (active) setAuthProviders({ googleClientId: '', appleClientId: '', appleRedirectUri: '', unavailable: true }); });
+    return () => { active = false; };
+  }, []);
   const [currentCoordinates, setCurrentCoordinates] = useState(null);
   const [currentLocationError, setCurrentLocationError] = useState('');
   const [locating, setLocating] = useState(false);
@@ -335,11 +383,11 @@ function App() {
     const textAndLabelAttributes = ['aria-label', 'aria-valuetext', 'alt', 'placeholder', 'title'];
     const translateNode = (node) => {
       if (node.nodeType === 3) {
-        if (node.parentElement?.closest('.welcome-screen, .auth-choice-card, .register-card')) return;
+        if (node.parentElement?.closest('.welcome-screen, .auth-choice-card, .register-card, .login-signin-content')) return;
         const raw = node.nodeValue;
         const trimmed = raw.trim();
         if (!trimmed) return;
-        const translated = translateUiText(trimmed, language);
+        const translated = translateUiText(trimmed, root.dataset.language || language);
         if (translated !== trimmed) {
           const leading = raw.match(/^\s*/)?.[0] || '';
           const trailing = raw.match(/\s*$/)?.[0] || '';
@@ -348,11 +396,11 @@ function App() {
         return;
       }
       if (node.nodeType !== 1) return;
-      if (node.closest('.welcome-screen, .auth-choice-card, .register-card')) return;
+      if (node.closest('.welcome-screen, .auth-choice-card, .register-card, .login-signin-content')) return;
       textAndLabelAttributes.forEach(attribute => {
         const value = node.getAttribute(attribute);
         if (value == null) return;
-        const translated = translateUiText(value, language);
+        const translated = translateUiText(value, root.dataset.language || language);
         if (translated !== value) node.setAttribute(attribute, translated);
       });
       Array.from(node.childNodes).forEach(translateNode);
@@ -510,12 +558,59 @@ function App() {
     if (file.size > 12 * 1024 * 1024) { notify(isIndonesian ? 'Ukuran foto maksimal 12 MB.' : 'Profile photos must be 12 MB or smaller.'); return; }
     try {
       const photo = await loadProfilePhoto(file);
-      localStorage.setItem('air-profile-photo', photo);
-      setProfilePhoto(photo);
-      notify(isIndonesian ? 'Foto profil diperbarui.' : 'Profile photo updated.');
+      setProfilePhotoDraft(photo);
+      setProfilePhotoZoom(1);
+      setProfilePhotoX(0);
+      setProfilePhotoY(0);
+      setModal('profile-photo');
     } catch (error) {
       notify(error instanceof Error ? error.message : (isIndonesian ? 'Foto tidak dapat dibuka.' : 'Could not open this photo.'));
     }
+  };
+  const saveProfilePhotoCrop = async () => {
+    if (!profilePhotoDraft) return;
+    const image = new Image();
+    image.onload = () => {
+      const side = 512;
+      const canvas = document.createElement('canvas');
+      canvas.width = side; canvas.height = side;
+      const context = canvas.getContext('2d');
+      if (!context) { notify(isIndonesian ? 'Foto tidak dapat diproses.' : 'Could not process this photo.'); return; }
+      const baseScale = Math.max(side / image.naturalWidth, side / image.naturalHeight) * profilePhotoZoom;
+      const width = image.naturalWidth * baseScale;
+      const height = image.naturalHeight * baseScale;
+      const previewToCanvas = side / 190;
+      const x = (side - width) / 2 + profilePhotoX * previewToCanvas;
+      const y = (side - height) / 2 + profilePhotoY * previewToCanvas;
+      context.drawImage(image, x, y, width, height);
+      const photo = canvas.toDataURL('image/jpeg', 0.84);
+      try {
+        localStorage.setItem('air-profile-photo', photo);
+        setProfilePhoto(photo);
+        setProfilePhotoDraft('');
+        setModal(null);
+        notify(isIndonesian ? 'Foto profil diperbarui.' : 'Profile photo updated.');
+      } catch { notify(isIndonesian ? 'Penyimpanan penuh. Coba foto yang lebih kecil.' : 'Storage is full. Try a smaller photo.'); }
+    };
+    image.onerror = () => notify(isIndonesian ? 'Foto tidak dapat dibuka.' : 'Could not open this photo.');
+    image.src = profilePhotoDraft;
+  };
+  const startProfilePhotoDrag = (event) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    profilePhotoDrag.current = { pointerId: event.pointerId, clientX: event.clientX, clientY: event.clientY, x: profilePhotoX, y: profilePhotoY };
+  };
+  const moveProfilePhotoDrag = (event) => {
+    const drag = profilePhotoDrag.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    setProfilePhotoX(Math.max(-95, Math.min(95, drag.x + event.clientX - drag.clientX)));
+    setProfilePhotoY(Math.max(-95, Math.min(95, drag.y + event.clientY - drag.clientY)));
+  };
+  const stopProfilePhotoDrag = () => { profilePhotoDrag.current = null; };
+  const removeProfilePhoto = () => {
+    localStorage.removeItem('air-profile-photo');
+    setProfilePhoto('');
+    setModal(null);
+    notify(isIndonesian ? 'Foto profil dihapus.' : 'Profile photo removed.');
   };
   const notifyLoginError = (message) => { setLoginFieldsInvalid({ identifier: true, password: true }); setToastError(true); setToast(message); window.setTimeout(() => setToast(''), 4500); };
   const toggleNotifications = () => {
@@ -563,6 +658,7 @@ function App() {
     setLocating(false);
     autoLocationChecked.current = false;
     localStorage.removeItem('air-demo-session');
+    localStorage.removeItem('air-provider-account');
     setLoginMode('signin');
     setLoginMessage('');
     setPage('auth-choice');
@@ -703,7 +799,111 @@ function App() {
     setLoginMessage('');
     setPage('login');
   };
-  const handleProviderLogin = (provider) => { setToastError(true); setToast(`${provider} sign-in is not configured yet.`); window.setTimeout(() => setToast(''), 4500); };
+  const completeProviderLogin = async (provider, credential, nonce, name = '') => {
+    setProviderBusy(true);
+    try {
+      const response = await fetch(`/api/auth/${provider}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ credential, nonce, name }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.detail || 'Sign-in could not be verified. Please try again.');
+      const user = body.user;
+      const next = { name: user.name || user.email.split('@')[0], email: user.email, phone: '' };
+      localStorage.setItem('air-profile-details', JSON.stringify(next));
+      localStorage.setItem('air-provider-account', JSON.stringify({ provider: user.provider, subject: user.subject, email: user.email }));
+      localStorage.setItem('air-demo-session', 'true');
+      localStorage.setItem('air-onboarding-complete', 'true');
+      if (user.picture) localStorage.setItem('air-profile-photo', user.picture);
+      else localStorage.removeItem('air-profile-photo');
+      setProfileDetails(next);
+      setProfilePhoto(user.picture || '');
+      setHasDemoAccount(true);
+      setPage('dashboard');
+      notify(isIndonesian ? `Berhasil masuk dengan ${provider === 'google' ? 'Google' : 'Apple'}.` : `Signed in with ${provider === 'google' ? 'Google' : 'Apple'}.`);
+    } catch (error) {
+      setToastError(true);
+      setToast(error instanceof Error ? error.message : 'Sign-in failed. Please try again.');
+      window.setTimeout(() => setToast(''), 5000);
+    } finally {
+      setProviderBusy(false);
+    }
+  };
+  providerLoginRef.current = completeProviderLogin;
+  useEffect(() => {
+    if (page !== 'auth-choice' || !authProviders?.googleClientId || !googleButtonRef.current) return undefined;
+    let active = true;
+    Promise.all([
+      loadExternalScript('https://accounts.google.com/gsi/client', () => Boolean(window.google?.accounts?.id)),
+      requestOAuthNonce(),
+    ])
+      .then(([, nonce]) => {
+        if (!active || !googleButtonRef.current) return;
+        googleNonceRef.current = nonce;
+        window.google.accounts.id.initialize({
+          client_id: authProviders.googleClientId,
+          nonce,
+          callback: response => {
+            if (response.credential) providerLoginRef.current?.('google', response.credential, googleNonceRef.current);
+          },
+        });
+        const host = googleButtonRef.current;
+        host.replaceChildren();
+        window.google.accounts.id.renderButton(host, {
+          type: 'standard', text: 'signin_with', theme: activeTheme === 'dark' ? 'filled_black' : 'outline',
+          shape: 'rectangular', size: 'large', locale: isIndonesian ? 'id' : 'en',
+          width: Math.max(120, Math.floor(host.getBoundingClientRect().width)),
+        });
+      })
+      .catch(error => {
+        if (active) {
+          setToastError(true);
+          setToast(error.message);
+          window.setTimeout(() => setToast(''), 4500);
+        }
+      });
+    return () => { active = false; };
+  }, [page, authProviders?.googleClientId, activeTheme, isIndonesian]);
+  const showProviderSetup = provider => {
+    setToastError(true);
+    const message = authProviders?.unavailable
+      ? (isIndonesian ? 'Tidak dapat memuat konfigurasi login. Pastikan backend berjalan.' : 'Cannot load sign-in settings. Make sure the backend is running.')
+      : provider === 'Google'
+        ? 'Google sign-in needs AIR_GOOGLE_CLIENT_ID on the backend.'
+        : 'Apple sign-in needs AIR_APPLE_CLIENT_ID and a registered HTTPS domain.';
+    setToast(message);
+    window.setTimeout(() => setToast(''), 5000);
+  };
+  const handleAppleLogin = async () => {
+    if (!authProviders?.appleClientId || !authProviders?.appleRedirectUri) { showProviderSetup('Apple'); return; }
+    setProviderBusy(true);
+    try {
+      await loadExternalScript('https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js', () => Boolean(window.AppleID?.auth));
+      const state = createOAuthNonce();
+      const nonce = await requestOAuthNonce();
+      appleStateRef.current = state;
+      window.AppleID.auth.init({
+        clientId: authProviders.appleClientId,
+        scope: 'name email',
+        redirectURI: authProviders.appleRedirectUri,
+        state,
+        nonce,
+        usePopup: true,
+      });
+      const result = await window.AppleID.auth.signIn();
+      if (result.authorization?.state !== appleStateRef.current) throw new Error('Apple sign-in state could not be verified. Please try again.');
+      const name = [result.user?.name?.firstName, result.user?.name?.lastName].filter(Boolean).join(' ');
+      await completeProviderLogin('apple', result.authorization?.id_token, nonce, name);
+    } catch (error) {
+      if (error?.error !== 'user_cancelled_authorize') {
+        setToastError(true);
+        setToast(error instanceof Error ? error.message : 'Apple sign-in failed. Please try again.');
+        window.setTimeout(() => setToast(''), 5000);
+      }
+      setProviderBusy(false);
+    }
+  };
   const completeOnboarding = () => {
     localStorage.setItem('air-onboarding-complete', 'true');
     setPage('auth-choice');
@@ -711,7 +911,9 @@ function App() {
   const pageNames = { dashboard: 'Overview', forecast: 'Flood Forecast', weekly: '7-Day Forecast', map: 'Shelter Navigation', monitor: 'Location Monitor', report: 'Flood report', settings: 'Settings', profile: 'My profile', tips: 'Emergency Guide', alerts: 'Notifications', login: 'Login', register: 'Register', 'auth-choice': 'Welcome to AIR' };
   const toggleGuideStep = (id) => setCompletedGuideSteps(current => ({ ...current, [id]: !current[id] }));
   const toggleKitItem = (id) => setCheckedKitItems(current => ({ ...current, [id]: !current[id] }));
-  return <div className="app-shell" data-theme={activeTheme}>
+  const rainIntensity = ['heavy_rain', 'thunderstorm'].includes(live?.current.weather.group) ? 'heavy' : ['rain', 'light_rain'].includes(live?.current.weather.group) ? 'light' : 'none';
+  return <div className="app-shell" data-theme={activeTheme} data-rain={rainIntensity} data-language={language}>
+    {rainIntensity !== 'none' && <div className="rain-overlay" aria-hidden="true"/>}
     <div className="main-shell">
       <div className="phone-status" aria-hidden="true"><span>9:41</span><div><Signal size={14}/><Wifi size={14}/><BatteryFull size={19}/></div></div>
       {page !== 'welcome' && <header className="topbar">
@@ -719,9 +921,12 @@ function App() {
         <div className="header-actions">{!['profile', 'auth-choice', 'login', 'register'].includes(page) && <button className="icon-button header-action" onClick={() => navigate(page === 'monitor' ? 'settings' : 'alerts')} aria-label={page === 'monitor' ? 'Settings' : 'Notifications'}>{page === 'monitor' ? <Settings size={21}/> : <Bell size={21}/>}</button>}{page === 'dashboard' && <button className="avatar header-avatar" onClick={() => navigate('profile')} aria-label="Open profile">{profilePhoto ? <img src={profilePhoto} alt=""/> : profileInitials}</button>}</div>
       </header>}
       <main className={page === 'dashboard' ? 'home-page' : page === 'welcome' ? 'welcome-page' : 'inner-page'}>
-      {page === 'welcome' && <section className="welcome-screen"><div className="welcome-brand"><img src={isNight ? airLogoDark : airLogo} alt="AIR house and water logo"/><span><strong>AIR</strong><small>Stay ready. Stay safe.</small></span></div><p className="welcome-subtitle">{isIndonesian ? 'Teman cuaca kecilmu' : 'Your little weather companion'}</p><div className="mascot-scene"><span className="scene-cloud cloud-one"/><span className="scene-cloud cloud-two"/><img className="welcome-mascot" src="/floodwise-cloud-mascot.png" alt={isIndonesian ? 'Awan kecil ceria memakai jas hujan kuning dan membawa payung biru' : 'A happy little cloud wearing a yellow raincoat and carrying a blue umbrella'}/><span className="scene-spark spark-one">✦</span><span className="scene-spark spark-two">✧</span></div><span className="welcome-eyebrow"><ShieldCheck size={14}/>{isIndonesian ? 'Sedikit persiapan. Lebih aman.' : 'A little prepared. A lot safer.'}</span><h1>{isIndonesian ? <>Siap hadapi hujan,<br/><span>hati lebih tenang.</span></> : <>Rainy days,<br/><span>ready hearts.</span></>}</h1><p className="welcome-copy">{isIndonesian ? <>Peringatan dini sebelum hujan.<br/>Kenali risiko, temukan jalan, tetap aman.</> : <>A friendly heads-up before the rain.<br/>Know your risk, find your way, stay safe.</>}</p><div className="welcome-language-options" role="group" aria-label={isIndonesian ? 'Pilih bahasa' : 'Choose language'}><button type="button" className={'welcome-language-option' + (language === 'id' ? ' selected' : '')} aria-pressed={language === 'id'} onClick={() => { setLanguage('id'); localStorage.setItem('air-language', 'id'); }}><span className="language-flag-frame"><svg className="language-flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="8" fill="#E31B23"/><rect y="8" width="24" height="8" fill="#fff"/></svg></span>Indonesia</button><button type="button" className={'welcome-language-option' + (language === 'en' ? ' selected' : '')} aria-pressed={language === 'en'} onClick={() => { setLanguage('en'); localStorage.setItem('air-language', 'en'); }}><span className="language-flag-frame"><svg className="language-flag language-flag-uk" viewBox="0 0 60 30" aria-hidden="true"><rect width="60" height="30" fill="#012169"/><path d="M0 0 60 30M60 0 0 30" stroke="#fff" stroke-width="6"/><path d="M0 0 60 30M60 0 0 30" stroke="#C8102E" stroke-width="2.5"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg></span>English</button></div><button className="primary-button" onClick={completeOnboarding}>{isIndonesian ? 'Selanjutnya' : 'Next'} <span className="arrow-cue"><ChevronRight size={19}/></span></button><p className="welcome-footnote">{isIndonesian ? 'Kecerdasan Buatan untuk Kesiapsiagaan' : 'Artificial Intelligence for Readiness'}</p></section>}
-      {page === 'auth-choice' && <Card className="login-card auth-choice-card"><h2>{isIndonesian ? 'Selamat datang di AIR' : 'Welcome to AIR'}</h2><p className="muted">{hasDemoAccount ? (isIndonesian ? 'Akun Anda tersedia di perangkat ini.' : 'Your account is available on this device.') : (isIndonesian ? 'Buat akun untuk memulai, atau masuk jika sudah memiliki akun.' : 'Create an account to get started, or log in if you already have one.')}</p><div className="auth-choice-actions"><button className="primary-button" onClick={() => setPage('register')}>{isIndonesian ? 'Daftar' : 'Register'}</button><button className="secondary-button" onClick={openLogin}>{isIndonesian ? 'Masuk' : 'Login'}</button></div><div className="auth-provider-divider"><span>{isIndonesian ? 'Atau lanjutkan dengan' : 'Or continue with'}</span></div><div className="auth-provider-actions"><button className="auth-provider-button" onClick={() => handleProviderLogin('Google')}><svg className="provider-logo google-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.7c3.9-3.6 6-8.8 6-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.7-5.1c-1.8 1.2-4 1.9-6.8 1.9-5.2 0-9.6-3.5-11.2-8.2H5.9v5.2A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.8 27.7a12 12 0 0 1 0-7.4v-5.2H5.9a20 20 0 0 0 0 17.8l6.9-5.2Z"/><path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.9-5.9C34.1 6 29.5 4 24 4A20 20 0 0 0 5.9 15.1l6.9 5.2c1.6-4.7 6-8.2 11.2-8.2Z"/></svg>Google</button><button className="auth-provider-button" onClick={() => handleProviderLogin('SSO')}><svg className="provider-logo sso-logo" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="4.25" stroke="currentColor" strokeWidth="2.2"/><path d="m11.2 11.2 9.1 9.1m-3.2-3.2 2.1-2.1m-4.8-.9 2.1-2.1" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg>SSO</button><button className="auth-provider-button" onClick={() => handleProviderLogin('Microsoft')}><svg className="provider-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#F25022" d="M1 1h10v10H1z"/><path fill="#7FBA00" d="M13 1h10v10H13z"/><path fill="#00A4EF" d="M1 13h10v10H1z"/><path fill="#FFB900" d="M13 13h10v10H13z"/></svg>Microsoft</button><button className="auth-provider-button" onClick={() => handleProviderLogin('Apple')}><svg className="provider-logo apple-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.7 12.8c0-2.1 1.7-3.1 1.8-3.2a4 4 0 0 0-3.1-1.7c-1.3-.1-2.6.8-3.3.8-.7 0-1.7-.8-2.8-.8a4.2 4.2 0 0 0-3.5 2.1c-1.5 2.6-.4 6.4 1 8.5.7 1 1.5 2.1 2.6 2 1 0 1.4-.7 2.7-.7s1.7.7 2.8.7c1.1 0 1.8-1 2.5-2 .8-1.1 1.1-2.2 1.1-2.2s-1.8-.7-1.8-3.5ZM14.6 6.5c.6-.7 1-1.7.9-2.7-.9 0-2 .6-2.7 1.3-.6.7-1.1 1.7-1 2.6 1 0 2.1-.5 2.8-1.2Z"/></svg>Apple</button></div><p className="login-demo-note">{isIndonesian ? 'Akun hanya dapat diakses di perangkat ini.' : 'Account access is limited to this device.'}</p></Card>}
-      {page === 'login' && <Card className="login-card">{loginMode === 'signin' ? <><h2>Login to AIR</h2><p className="muted">Enter your email or phone number and password.</p>{loginMessage && <p className="login-success-note" role="status">{loginMessage}</p>}<form onSubmit={handleDemoLogin}><label>Email or phone number<input className={loginFieldsInvalid.identifier ? 'login-field-invalid' : ''} onChange={() => setLoginFieldsInvalid(current => ({ ...current, identifier: false }))} type="text" name="demo-identifier" placeholder="Enter email or phone number" required autoComplete="off"/></label><label>Password<input className={loginFieldsInvalid.password ? 'login-field-invalid' : ''} onChange={() => setLoginFieldsInvalid(current => ({ ...current, password: false }))} type="password" name="demo-password" placeholder="Enter your password" required autoComplete="current-password"/></label><button className="text-button login-forgot-link" type="button" onClick={showPasswordReset}>Forgot password?</button><button className="primary-button" type="submit">Login</button></form><p className="login-demo-note">Account access is limited to this device.</p></> : <><h2>Change password</h2><DemoPasswordForm defaultIdentifier={profileDetails.email} onSubmit={handleDemoPasswordChange} onCancel={() => setLoginMode('signin')}/></>}</Card>}
+      {page === 'welcome' && <section className="welcome-screen"><div className="welcome-brand"><img src={activeTheme === 'dark' ? airLogoDark : airLogo} alt="AIR house and water logo"/><span><strong>AIR</strong><small>Stay ready. Stay safe.</small></span></div><p className="welcome-subtitle">{isIndonesian ? 'Teman cuaca kecilmu' : 'Your little weather companion'}</p><div className="mascot-scene"><span className="scene-cloud cloud-one"/><span className="scene-cloud cloud-two"/><img className="welcome-mascot" src="/floodwise-cloud-mascot.png" alt={isIndonesian ? 'Awan kecil ceria memakai jas hujan kuning dan membawa payung biru' : 'A happy little cloud wearing a yellow raincoat and carrying a blue umbrella'}/><span className="scene-spark spark-one">✦</span><span className="scene-spark spark-two">✧</span></div><span className="welcome-eyebrow"><ShieldCheck size={14}/>{isIndonesian ? 'Sedikit persiapan. Lebih aman.' : 'A little prepared. A lot safer.'}</span><h1>{isIndonesian ? <>Siap hadapi hujan,<br/><span>hati lebih tenang.</span></> : <>Rainy days,<br/><span>ready hearts.</span></>}</h1><p className="welcome-copy">{isIndonesian ? <>Peringatan dini sebelum hujan.<br/>Kenali risiko, temukan jalan, tetap aman.</> : <>A friendly heads-up before the rain.<br/>Know your risk, find your way, stay safe.</>}</p><div className="welcome-language-options" role="group" aria-label={isIndonesian ? 'Pilih bahasa' : 'Choose language'}><button type="button" className={'welcome-language-option' + (language === 'id' ? ' selected' : '')} aria-pressed={language === 'id'} onClick={() => { setLanguage('id'); localStorage.setItem('air-language', 'id'); }}><span className="language-flag-frame"><svg className="language-flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="8" fill="#E31B23"/><rect y="8" width="24" height="8" fill="#fff"/></svg></span>Indonesia</button><button type="button" className={'welcome-language-option' + (language === 'en' ? ' selected' : '')} aria-pressed={language === 'en'} onClick={() => { setLanguage('en'); localStorage.setItem('air-language', 'en'); }}><span className="language-flag-frame"><svg className="language-flag language-flag-uk" viewBox="0 0 60 30" aria-hidden="true"><rect width="60" height="30" fill="#012169"/><path d="M0 0 60 30M60 0 0 30" stroke="#fff" stroke-width="6"/><path d="M0 0 60 30M60 0 0 30" stroke="#C8102E" stroke-width="2.5"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg></span>English</button></div><button className="primary-button" onClick={completeOnboarding}>{isIndonesian ? 'Selanjutnya' : 'Next'} <span className="arrow-cue"><ChevronRight size={19}/></span></button><p className="welcome-footnote">{isIndonesian ? 'Kecerdasan Buatan untuk Kesiapsiagaan' : 'Artificial Intelligence for Readiness'}</p></section>}
+      {page === 'auth-choice' && <Card className="login-card auth-choice-card"><h2>{isIndonesian ? 'Selamat datang di AIR' : 'Welcome to AIR'}</h2><p className="muted">{hasDemoAccount ? (isIndonesian ? 'Akun Anda tersedia di perangkat ini.' : 'Your account is available on this device.') : (isIndonesian ? 'Buat akun untuk memulai, atau masuk jika sudah memiliki akun.' : 'Create an account to get started, or log in if you already have one.')}</p><div className="auth-choice-actions"><button className="primary-button" onClick={() => setPage('register')}>{isIndonesian ? 'Daftar' : 'Register'}</button><button className="secondary-button" onClick={openLogin}>{isIndonesian ? 'Masuk' : 'Login'}</button></div><div className="auth-provider-divider"><span>{isIndonesian ? 'Atau lanjutkan dengan' : 'Or continue with'}</span></div><div className="auth-provider-actions">
+        {authProviders?.googleClientId ? <div className="auth-provider-google" ref={googleButtonRef} aria-label="Sign in with Google"/> : <button type="button" className="auth-provider-button" onClick={() => showProviderSetup('Google')} disabled={providerBusy}><svg className="provider-logo google-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.7c3.9-3.6 6-8.8 6-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.7-5.1c-1.8 1.2-4 1.9-6.8 1.9-5.2 0-9.6-3.5-11.2-8.2H5.9v5.2A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.8 27.7a12 12 0 0 1 0-7.4v-5.2H5.9a20 20 0 0 0 0 17.8l6.9-5.2Z"/><path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.9-5.9C34.1 6 29.5 4 24 4A20 20 0 0 0 5.9 15.1l6.9 5.2c1.6-4.7 6-8.2 11.2-8.2Z"/></svg>Google</button>}
+        <button type="button" className="auth-provider-button" onClick={handleAppleLogin} disabled={providerBusy}><svg className="provider-logo apple-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.7 12.8c0-2.1 1.7-3.1 1.8-3.2a4 4 0 0 0-3.1-1.7c-1.3-.1-2.6.8-3.3.8-.7 0-1.7-.8-2.8-.8a4.2 4.2 0 0 0-3.5 2.1c-1.5 2.6-.4 6.4 1 8.5.7 1 1.5 2.1 2.6 2 1 0 1.4-.7 2.7-.7s1.7.7 2.8.7c1.1 0 1.8-1 2.5-2 .8-1.1 1.1-2.2 1.1-2.2s-1.8-.7-1.8-3.5ZM14.6 6.5c.6-.7 1-1.7.9-2.7-.9 0-2 .6-2.7 1.3-.6.7-1.1 1.7-1 2.6 1 0 2.1-.5 2.8-1.2Z"/></svg>{providerBusy ? (isIndonesian ? 'Menghubungkan…' : 'Connecting…') : 'Apple'}</button>
+      </div><p className="login-demo-note">{isIndonesian ? 'Profil disimpan di perangkat ini.' : 'Your profile is stored on this device.'}</p></Card>}
+      {page === 'login' && <Card className="login-card" key={language}>{loginMode === 'signin' ? <div className="login-signin-content"><h2>{isIndonesian ? 'Masuk ke AIR' : 'Login to AIR'}</h2><p className="muted">{isIndonesian ? 'Masukkan email atau nomor telepon dan kata sandi Anda.' : 'Enter your email or phone number and password.'}</p>{loginMessage && <p className="login-success-note" role="status">{loginMessage}</p>}<form onSubmit={handleDemoLogin}><label>{isIndonesian ? 'Email atau nomor telepon' : 'Email or phone number'}<input className={loginFieldsInvalid.identifier ? 'login-field-invalid' : ''} onChange={() => setLoginFieldsInvalid(current => ({ ...current, identifier: false }))} type="text" name="demo-identifier" placeholder={isIndonesian ? 'Masukkan email atau nomor telepon' : 'Enter email or phone number'} required autoComplete="off"/></label><label>{isIndonesian ? 'Kata sandi' : 'Password'}<input className={loginFieldsInvalid.password ? 'login-field-invalid' : ''} onChange={() => setLoginFieldsInvalid(current => ({ ...current, password: false }))} type="password" name="demo-password" placeholder={isIndonesian ? 'Masukkan kata sandi' : 'Enter your password'} required autoComplete="current-password"/></label><button className="text-button login-forgot-link" type="button" onClick={showPasswordReset}>{isIndonesian ? 'Lupa kata sandi?' : 'Forgot password?'}</button><button className="primary-button" type="submit">{isIndonesian ? 'Masuk' : 'Login'}</button></form><p className="login-demo-note">{isIndonesian ? 'Akun hanya dapat diakses di perangkat ini.' : 'Account access is limited to this device.'}</p></div> : <><h2>{isIndonesian ? 'Ubah kata sandi' : 'Change password'}</h2><DemoPasswordForm defaultIdentifier={profileDetails.email} onSubmit={handleDemoPasswordChange} onCancel={() => setLoginMode('signin')}/></>}</Card>}
       {page === 'register' && <Card className="login-card register-card"><h2>{isIndonesian ? 'Buat akun AIR' : 'Create your AIR account'}</h2><p className="muted">{isIndonesian ? 'Isi data diri untuk memulai.' : 'Add your details to get started.'}</p><form noValidate onSubmit={handleRegister}><label>{isIndonesian ? 'Nama Lengkap' : 'Full Name'}<input className={registerInvalidFields.name ? 'login-field-invalid' : ''} aria-invalid={registerInvalidFields.name} onChange={() => setRegisterInvalidFields(current => ({ ...current, name: false }))} name="register-name" placeholder={isIndonesian ? 'Nama lengkap Anda' : 'Your full name'} required maxLength={60} autoComplete="name"/></label><label>{isIndonesian ? 'Email' : 'Email'}<input className={registerInvalidFields.email ? 'login-field-invalid' : ''} aria-invalid={registerInvalidFields.email} onChange={() => setRegisterInvalidFields(current => ({ ...current, email: false }))} type="email" name="register-email" placeholder="you@example.com" required maxLength={100} autoComplete="email"/></label><label>{isIndonesian ? 'Nomor Telepon' : 'Phone Number'}<span className="register-phone-field"><select name="register-country-code" aria-label={isIndonesian ? 'Kode negara' : 'Country calling code'} defaultValue="+62">{phoneCountryCodes.map(country => <option key={country.country} value={country.code}>{country.country} ({country.code})</option>)}</select><input type="tel" className={registerInvalidFields.phone ? 'login-field-invalid' : ''} aria-invalid={registerInvalidFields.phone} onChange={() => setRegisterInvalidFields(current => ({ ...current, phone: false }))} name="register-phone" placeholder="812-3456-7890" required maxLength={20} autoComplete="tel-national"/></span></label><label>{isIndonesian ? 'Tinggi Badan (cm)' : 'Height (cm)'}<input type="number" className={registerInvalidFields.height ? 'login-field-invalid' : ''} aria-invalid={registerInvalidFields.height} onChange={() => setRegisterInvalidFields(current => ({ ...current, height: false }))} name="register-height" placeholder={isIndonesian ? 'mis. 170' : 'e.g. 170'} min={100} max={250} step={1} required/></label><label>{isIndonesian ? 'Kata Sandi' : 'Password'}<input type="password" className={registerInvalidFields.password ? 'login-field-invalid' : ''} aria-invalid={registerInvalidFields.password} onChange={() => setRegisterInvalidFields(current => ({ ...current, password: false }))} name="new-password" placeholder={isIndonesian ? 'Kata sandi' : 'Password'} required minLength={8} autoComplete="new-password"/><small className="register-password-hint">{isIndonesian ? 'Minimal 8 karakter, huruf besar dan kecil, angka, serta karakter spesial seperti #, $, dan lainnya.' : 'At least 8 characters, uppercase and lowercase letters, a number, and special characters such as #, $, and others.'}</small></label><label>{isIndonesian ? 'Konfirmasi Kata Sandi' : 'Confirm Password'}<input type="password" className={registerInvalidFields.confirmPassword ? 'login-field-invalid' : ''} aria-invalid={registerInvalidFields.confirmPassword} onChange={() => setRegisterInvalidFields(current => ({ ...current, confirmPassword: false }))} name="confirm-password" placeholder={isIndonesian ? 'Masukkan ulang kata sandi' : 'Re-enter your password'} required minLength={8} autoComplete="new-password"/></label><button className="primary-button" type="submit">{isIndonesian ? 'Daftar' : 'Register'}</button></form><p className="login-demo-note">{isIndonesian ? 'Akun hanya dapat diakses di perangkat ini.' : 'Account access is limited to this device.'}</p></Card>}
       {page === 'dashboard' && <div className="home-greeting"><div><h1>{greetingFor(localNow.getHours())}, {greetingName}</h1><p>Stay safe today!</p></div></div>}
     {page === 'dashboard' ? <section className="home-location" aria-label="Forecast location"><div className="home-location-row"><div className="home-location-name"><MapPin size={18}/><span><small>Your current location</small><strong>{activePlace.shortLabel}</strong>{area.data?.display_name && area.data.display_name !== area.data.short_label && <small className="location-full-address">{area.data.display_name}</small>}</span></div><span className="home-date">{localNow.toLocaleDateString(isIndonesian ? 'id-ID' : 'en-GB', { day: 'numeric', month: 'short' })}</span></div><div className="home-location-actions"><button type="button" onClick={detectCurrentLocation} disabled={locating}><Navigation size={13}/>{locating ? 'Finding your location…' : currentCoordinates ? 'Refresh my location' : 'Use my current location'}</button>{currentCoordinates && <small>GPS · ±{Math.round(currentCoordinates.accuracy)} m</small>}</div>{currentLocationError && <p className="location-feedback" role="alert">{currentLocationError}</p>}{currentCoordinates && !areaLabel && <p className="location-feedback" role="status">{area.error ? `Area name unavailable. Using GPS: ${currentCoordinates.latitude.toFixed(4)}, ${currentCoordinates.longitude.toFixed(4)}.` : 'Finding your area name…'}</p>}</section> : ['forecast', 'weekly', 'report', 'map', 'monitor'].includes(page) && <div className="location-select"><MapPin size={15}/><span>{activePlace.shortLabel}</span></div>}
@@ -755,11 +960,11 @@ function App() {
     {page === 'report' && <Card><SectionHeading title="Flood risk trend" subtitle="Conditions in your selected area"><div className="segmented">{['Daily','Weekly','Monthly'].map(p => <button key={p} className={period === p ? 'selected' : ''} onClick={() => setPeriod(p)}>{p}</button>)}</div></SectionHeading>{!reportData ? <p className="muted">{forecast.error || 'Loading report data…'}</p> : <><div className="bar-chart">{reportData.bars.map((bar, i) => <div key={i}><span style={{ height: `${Math.max(2, bar.value)}%` }} title={bar.title}/><small>{bar.label}</small></div>)}</div><p className="muted">{reportData.unit}</p><div className="report-stats"><div><Droplets/><span>Total rainfall<strong>{reportData.rainTotal.toFixed(0)} mm</strong><small>{reportData.rainNote}</small></span></div><div><Waves/><span>Highest river flow<strong>{reportPeak ? `${formatFlow(reportPeak.discharge)} m³/s` : '—'}</strong><small>{reportPeak ? `On ${formatWeekday(reportPeak.date)}, ${formatShortDate(reportPeak.date)}` : 'No river data'}</small></span></div><div><TriangleAlert/><span>Average flood risk<strong>{reportAverageRisk}</strong><small>Rainfall and river flow vs. local history</small></span></div></div></>}</Card>}
     {page === 'tips' && <div className="detail-grid emergency-guide-grid"><Card className="tips-card"><div className="tips-art"><Umbrella size={86}/><HouseArt/></div><span className="weather-guide-label">Current forecast: {activeWeather.label}</span><h2>{activeWeather.title}</h2><p className="muted">{activeWeather.summary}</p>{activeGuideSteps.map(step => <div className="guide-step" key={step.id}><label className={step.id === 'prepare-kit' ? 'checklist-item prepare-kit-parent' : 'checklist-item'}><input type="checkbox" checked={step.id === 'prepare-kit' ? allKitItemsReady : !!completedGuideSteps[step.id]} readOnly={step.id === 'prepare-kit'} onChange={step.id === 'prepare-kit' ? undefined : () => toggleGuideStep(step.id)}/><span>{step.text}{step.id === 'prepare-kit' && <small className="kit-progress">{completedKitItemCount}/{emergencyKitItems.length} items ready</small>}</span></label>{step.id === 'prepare-kit' && <div className="kit-sublist">{emergencyKitItems.map(item => <label className="kit-checklist-item" key={item.id}><input type="checkbox" checked={!!checkedKitItems[item.id]} onChange={() => toggleKitItem(item.id)}/><span>{item.label}</span></label>)}<p className="kit-storage-note">Keep the kit somewhere every family member can easily reach.</p></div>}</div>)}<button className="primary-button" onClick={() => navigate('map')}><MapPin size={17}/>Find nearest shelter</button></Card></div>}
     {page === 'alerts' && <div className="detail-grid alerts-grid"><Card className="notification-preference-card"><div className="setting-row"><span><Bell size={19}/>Notifications<small>Turn alerts and reminders on or off</small></span><Toggle label="Notifications" on={notifications} onChange={toggleNotifications}/></div></Card><Card className="notification-list-card"><SectionHeading title="Your notifications" subtitle={todayLabel}><button className="text-button" onClick={() => {setReadNotifications(Object.fromEntries(notificationItems.map(item => [item.id, true]))); notify('All notifications marked as read');}}><CheckCheck size={16}/>Mark all as read</button></SectionHeading><div className="notification-location-select"><MapPin size={15}/><span>{activePlace.shortLabel}</span></div>{notificationItems.map(item => <button className={`alert-item alert-${item.color} ${readNotifications[item.id] ? '' : 'unread'}`} key={item.id} onClick={() => {setReadNotifications(current => ({ ...current, [item.id]: true })); navigate(item.destination);}}><span className={`icon-tile ${item.color}`}><Icon icon={item.icon}/></span><span><strong>{item.title}</strong><p>{item.text}</p><small>{item.time}</small></span><span className="arrow-cue"><ChevronRight size={18}/></span></button>)}</Card></div>}
-    {(page === 'settings' || page === 'profile') && <div className="detail-grid"><Card className={page === 'profile' ? 'profile-card' : ''}>{page === 'profile' ? <><div className="profile-heading"><button className="avatar large-avatar profile-photo-picker" type="button" onClick={() => profilePhotoInput.current?.click()} aria-label={isIndonesian ? 'Ubah foto profil' : 'Change profile photo'}>{profilePhoto ? <img src={profilePhoto} alt=""/> : profileInitials}<span className="profile-photo-edit"><Camera size={15}/></span></button><input ref={profilePhotoInput} className="profile-photo-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label={isIndonesian ? 'Pilih foto profil' : 'Choose a profile photo'} onChange={handleProfilePhotoChange}/><h2>Profile Details</h2><button className="text-button profile-photo-change" type="button" onClick={() => profilePhotoInput.current?.click()}>{isIndonesian ? (profilePhoto ? 'Ubah foto profil' : 'Tambah foto profil') : (profilePhoto ? 'Change profile photo' : 'Add profile photo')}</button></div><div className="profile-details-list"><div className="stat-row"><span>Name</span><strong>{profileDetails.name}</strong></div><div className="stat-row"><span>Email</span><strong>{profileDetails.email}</strong></div><div className="stat-row"><span>Phone number</span><strong>{profileDetails.phone}</strong></div><div className="stat-row"><span>Height</span><strong>{heightCm} cm</strong></div><div className="stat-row"><span>Current location</span><strong>{activePlace.shortLabel}</strong></div></div><div className="profile-preferences"><label className="profile-preference"><span>{isIndonesian ? 'Bahasa' : 'Language'}</span><ProfileDropdown value={language} label={isIndonesian ? 'Bahasa' : 'Language'} options={[{ value: 'id', label: 'Indonesia' }, { value: 'en', label: 'English' }]} onChange={nextLanguage => { setLanguage(nextLanguage); localStorage.setItem('air-language', nextLanguage); }}/></label><label className="profile-preference"><span>{isIndonesian ? 'Tampilan' : 'Appearance'}</span><ProfileDropdown value={themeMode} label={isIndonesian ? 'Tampilan' : 'Appearance'} options={[{ value: 'default', label: 'Default' }, { value: 'light', label: isIndonesian ? 'Terang' : 'Light' }, { value: 'dark', label: isIndonesian ? 'Gelap' : 'Dark' }]} onChange={nextMode => { setThemeMode(nextMode); localStorage.setItem('air-theme-mode', nextMode); }}/></label></div></> : <SectionHeading title="Preferences" subtitle="Make AIR feel like home."/>}{page === 'settings' && <div className="setting-row"><span><MapPin size={19}/>Current location</span><span>{areaLabel || (currentCoordinates ? 'Detected' : 'Not detected')}</span></div>}{page === 'settings' && <button className="setting-row setting-button" onClick={() => navigate('monitor')}><span><House size={19}/>Location monitoring</span><span className="arrow-cue"><ChevronRight size={17}/></span></button>}<button className="setting-row setting-button" onClick={() => setModal('about')}><span><BookOpen size={19}/>About AIR</span><span className="arrow-cue"><ChevronRight size={17}/></span></button>{page === 'settings' && <div className="stat-row"><span>App version</span><span className="muted">v1.0.0</span></div>}{page === 'profile' && <><button className="setting-row setting-button profile-action-button" onClick={() => setModal('update-profile')}><span><User size={19}/>Update profile</span><span className="arrow-cue"><ChevronRight size={17}/></span></button><button className="setting-row setting-button profile-action-button" onClick={() => setModal('logout')}><span><LogOut size={19}/>Log out</span><span className="arrow-cue"><ChevronRight size={17}/></span></button></>}</Card></div>}
+    {(page === 'settings' || page === 'profile') && <div className="detail-grid"><Card className={page === 'profile' ? 'profile-card' : ''}>{page === 'profile' ? <><div className="profile-heading"><button className="avatar large-avatar profile-photo-picker" type="button" onClick={() => profilePhoto ? setModal('profile-photo-actions') : profilePhotoInput.current?.click()} aria-label={isIndonesian ? 'Ubah foto profil' : 'Change profile photo'}>{profilePhoto ? <img src={profilePhoto} alt=""/> : profileInitials}<span className="profile-photo-edit"><Camera size={15}/></span></button><input ref={profilePhotoInput} className="profile-photo-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label={isIndonesian ? 'Pilih foto profil' : 'Choose a profile photo'} onChange={handleProfilePhotoChange}/><h2>Profile Details</h2></div><div className="profile-details-list"><div className="stat-row"><span>Name</span><strong>{profileDetails.name}</strong></div><div className="stat-row"><span>Email</span><strong>{profileDetails.email}</strong></div><div className="stat-row"><span>Phone number</span><strong>{profileDetails.phone}</strong></div><div className="stat-row"><span>Height</span><strong>{heightCm} cm</strong></div><div className="stat-row"><span>Current location</span><strong>{activePlace.shortLabel}</strong></div></div><div className="profile-preferences"><label className="profile-preference"><span>{isIndonesian ? 'Bahasa' : 'Language'}</span><ProfileDropdown value={language} label={isIndonesian ? 'Bahasa' : 'Language'} options={[{ value: 'id', label: 'Indonesia' }, { value: 'en', label: 'English' }]} onChange={nextLanguage => { setLanguage(nextLanguage); localStorage.setItem('air-language', nextLanguage); }}/></label><label className="profile-preference"><span>{isIndonesian ? 'Tampilan' : 'Appearance'}</span><ProfileDropdown value={themeMode} label={isIndonesian ? 'Tampilan' : 'Appearance'} options={[{ value: 'default', label: 'Default' }, { value: 'light', label: isIndonesian ? 'Terang' : 'Light' }, { value: 'dark', label: isIndonesian ? 'Gelap' : 'Dark' }]} onChange={nextMode => { setThemeMode(nextMode); localStorage.setItem('air-theme-mode', nextMode); }}/></label></div></> : <SectionHeading title="Preferences" subtitle="Make AIR feel like home."/>}{page === 'settings' && <div className="setting-row"><span><MapPin size={19}/>Current location</span><span>{areaLabel || (currentCoordinates ? 'Detected' : 'Not detected')}</span></div>}{page === 'settings' && <button className="setting-row setting-button" onClick={() => navigate('monitor')}><span><House size={19}/>Location monitoring</span><span className="arrow-cue"><ChevronRight size={17}/></span></button>}<button className="setting-row setting-button" onClick={() => setModal('about')}><span><BookOpen size={19}/>About AIR</span><span className="arrow-cue"><ChevronRight size={17}/></span></button>{page === 'settings' && <div className="stat-row"><span>App version</span><span className="muted">v1.0.0</span></div>}{page === 'profile' && <><button className="setting-row setting-button profile-action-button" onClick={() => setModal('update-profile')}><span><User size={19}/>Update profile</span><span className="arrow-cue"><ChevronRight size={17}/></span></button><button className="setting-row setting-button profile-action-button" onClick={() => setModal('logout')}><span><LogOut size={19}/>Log out</span><span className="arrow-cue"><ChevronRight size={17}/></span></button></>}</Card></div>}
     {!['login', 'register', 'auth-choice', 'welcome'].includes(page) && <footer><ShieldCheck size={12}/><span>AIR · Predict early. Stay ready. Stay safe.</span><small>{live ? `Live weather & GloFAS river data · AI forecast · updated ${new Date(live.generated_at).toLocaleTimeString(isIndonesian ? 'id-ID' : 'en-US', { hour: '2-digit', minute: '2-digit' })}` : liveStatusLabel}</small></footer>}</main></div>
     {!['login', 'register', 'auth-choice', 'welcome'].includes(page) && <nav className="mobile-bottom-nav" aria-label="Main navigation">{[{id:'dashboard',icon:Home,label:'Home'},{id:'map',icon:Map,label:'Map'},{id:'alerts',icon:Bell,label:'Alert'},{id:'profile',icon:User,label:language === 'id' ? 'Profil' : 'Profile'}].map(n => <button key={n.id} onClick={() => navigate(n.id)} className={page === n.id ? 'active' : ''} aria-current={page === n.id ? 'page' : undefined}><span><Icon icon={n.icon} size={22}/>{n.id === 'alerts' && !allNotificationsRead && notifications && <i/>}</span><span>{n.label}</span></button>)}</nav>}
     {toast && <div className={`toast${toastError ? ' toast-error' : ''}`} role={toastError ? 'alert' : 'status'}>{toastError ? <TriangleAlert size={20} /> : <Check size={18} />}{toast}</div>}
-    {modal && <div className="modal-backdrop" onClick={() => setModal(null)}><section className="modal" role="dialog" aria-modal="true" aria-label={modal === 'update-profile' ? 'Update profile' : modal === 'profile-change-password' ? 'Change password' : modal === 'logout' ? 'Confirm logout' : 'Information'} onClick={e => e.stopPropagation()}><button className="modal-close icon-button" onClick={() => setModal(null)} aria-label="Close dialog"><X size={20}/></button>{modal === 'update-profile' ? <><h2>Update profile</h2><p className="muted">Edit your profile details.</p><form onSubmit={saveProfile}><label>Name<input name="profile-name" defaultValue={profileDetails.name} autoComplete="off" required maxLength={60}/></label><label>Email<input type="email" name="profile-email" defaultValue={profileDetails.email} autoComplete="off" required maxLength={100}/></label><label>Phone number<input name="profile-phone" defaultValue={profileDetails.phone} autoComplete="off" required maxLength={30}/></label><label>Height (cm)<input type="number" name="height" defaultValue={heightCm} min={100} max={250} step={1} required/></label><button className="setting-row setting-button profile-action-button" type="button" onClick={() => setModal('profile-change-password')}><span><ShieldCheck size={19}/>Change password</span><span className="arrow-cue"><ChevronRight size={17}/></span></button><button className="primary-button" type="submit">Save changes</button></form></> : modal === 'profile-change-password' ? <><h2>Change password</h2><DemoPasswordForm defaultIdentifier={profileDetails.email} onSubmit={handleDemoPasswordChange} onCancel={() => setModal('update-profile')} onCancelLabel="Back to Update profile"/></> : modal === 'logout' ? <><span className="icon-tile pale-red"><LogOut size={20}/></span><h2>Log out?</h2><p className="muted">You will return to account choices. Your account remains available on this device.</p><div className="logout-actions"><button className="secondary-button" onClick={() => setModal(null)}>Cancel</button><button className="logout-confirm" onClick={signOut}><LogOut size={16}/>Log out</button></div></> : <><span className="icon-tile blue"><Waves/></span><h2>About AIR</h2><p className="muted">Predict early. Stay ready. Stay safe.</p><p>AIR helps you understand flood risk, view weather forecasts, find shelters, and monitor your home—all in one app.</p><div className="info-box">Flood risk comes from AIR's XGBoost river-flow model running on live Open-Meteo weather and GloFAS river data, combined with BMKG rainfall categories. Shelter navigation uses OpenStreetMap and OSRM; the uploaded Dijkstra scenario is a simulation. Forecasts use your current device location.</div></>}</section></div>}
+    {modal && <div className="modal-backdrop" onClick={() => setModal(null)}><section className="modal" role="dialog" aria-modal="true" aria-label={modal === 'update-profile' ? 'Update profile' : modal === 'profile-change-password' ? 'Change password' : modal === 'logout' ? 'Confirm logout' : 'Information'} onClick={e => e.stopPropagation()}><button className="modal-close icon-button" onClick={() => setModal(null)} aria-label="Close dialog"><X size={20}/></button>{modal === 'profile-photo-actions' ? <><h2>{isIndonesian ? 'Foto profil' : 'Profile photo'}</h2><p className="muted">{isIndonesian ? 'Pilih tindakan untuk foto profil.' : 'Choose what to do with your profile photo.'}</p><button className="setting-row setting-button profile-action-button" type="button" onClick={() => { setModal(null); profilePhotoInput.current?.click(); }}><span><Camera size={18}/>{isIndonesian ? 'Ganti foto' : 'Change photo'}</span><span className="arrow-cue"><ChevronRight size={17}/></span></button><button className="setting-row setting-button profile-action-button profile-remove-action" type="button" onClick={removeProfilePhoto}><span><Trash2 size={18}/>{isIndonesian ? 'Hapus foto' : 'Remove photo'}</span><span className="arrow-cue"><ChevronRight size={17}/></span></button></> : modal === 'profile-photo' ? <><h2>{isIndonesian ? 'Atur foto profil' : 'Adjust profile photo'}</h2><p className="muted">{isIndonesian ? 'Geser posisi dan atur zoom foto.' : 'Position and zoom your photo.'}</p><div className="profile-crop-preview" onPointerDown={startProfilePhotoDrag} onPointerMove={moveProfilePhotoDrag} onPointerUp={stopProfilePhotoDrag} onPointerCancel={stopProfilePhotoDrag}><img src={profilePhotoDraft} alt="" draggable="false" style={{ transform: `translate(${profilePhotoX}px, ${profilePhotoY}px) scale(${profilePhotoZoom})` }}/></div><p className="profile-crop-hint">{isIndonesian ? 'Geser foto untuk mengatur posisinya.' : 'Drag the photo to adjust its position.'}</p><label className="profile-crop-control">Zoom<input type="range" min="1" max="2.5" step="0.05" value={profilePhotoZoom} onChange={event => setProfilePhotoZoom(Number(event.target.value))}/></label><button className="primary-button" type="button" onClick={saveProfilePhotoCrop}>{isIndonesian ? 'Simpan foto' : 'Save photo'}</button></> : modal === 'update-profile' ? <><h2>Update profile</h2><p className="muted">Edit your profile details.</p><form onSubmit={saveProfile}><label>Name<input name="profile-name" defaultValue={profileDetails.name} autoComplete="off" required maxLength={60}/></label><label>Email<input type="email" name="profile-email" defaultValue={profileDetails.email} autoComplete="off" required maxLength={100}/></label><label>Phone number<input name="profile-phone" defaultValue={profileDetails.phone} autoComplete="off" required maxLength={30}/></label><label>Height (cm)<input type="number" name="height" defaultValue={heightCm} min={100} max={250} step={1} required/></label><button className="setting-row setting-button profile-action-button" type="button" onClick={() => setModal('profile-change-password')}><span><ShieldCheck size={19}/>Change password</span><span className="arrow-cue"><ChevronRight size={17}/></span></button><button className="primary-button" type="submit">Save changes</button></form></> : modal === 'profile-change-password' ? <><h2>Change password</h2><DemoPasswordForm defaultIdentifier={profileDetails.email} onSubmit={handleDemoPasswordChange} onCancel={() => setModal('update-profile')} onCancelLabel="Back to Update profile"/></> : modal === 'logout' ? <><span className="icon-tile pale-red"><LogOut size={20}/></span><h2>Log out?</h2><p className="muted">You will return to account choices. Your account remains available on this device.</p><div className="logout-actions"><button className="secondary-button" onClick={() => setModal(null)}>Cancel</button><button className="logout-confirm" onClick={signOut}><LogOut size={16}/>Log out</button></div></> : <><span className="icon-tile blue"><Waves/></span><h2>About AIR</h2><p className="muted">Predict early. Stay ready. Stay safe.</p><p>AIR helps you understand flood risk, view weather forecasts, find shelters, and monitor your home—all in one app.</p><div className="info-box">Flood risk comes from AIR's XGBoost river-flow model running on live Open-Meteo weather and GloFAS river data, combined with BMKG rainfall categories. Shelter navigation uses OpenStreetMap and OSRM; the uploaded Dijkstra scenario is a simulation. Forecasts use your current device location.</div></>}</section></div>}
 
   </div>;
 }

@@ -44,4 +44,8 @@ Or serve everything from the backend: run `npm run build` in `frontend/`, start 
 
 On Windows PowerShell with restricted script execution, use `npm.cmd` instead of `npm`.
 
+## Google and Apple sign-in
+
+Provider login verifies Google or Apple ID tokens on the backend. Set the provider values before starting `node dev.mjs` (see `backend/.env.example`). Google needs an OAuth web client ID with `http://localhost:5174` registered as an authorized JavaScript origin. Apple needs a Sign in with Apple Services ID and a registered HTTPS domain and return URL; Apple does not accept `localhost` as the web return URL. Restart the backend after setting these values. Until configured, the provider buttons explain which setting is missing.
+
 See [frontend/README.md](frontend/README.md) for app features. The archive is a reference snapshot, not another runnable app.
