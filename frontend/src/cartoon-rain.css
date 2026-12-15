@@ -1,0 +1,30 @@
+.home-weather .rain-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  --rain-drop-top: #f0fbff;
+  --rain-drop-bottom: #92d8ff;
+}
+.cartoon-rain { display: block; width: 100%; height: 100%; }
+.cartoon-drop-fall { opacity: 0; animation: cartoon-drop-fall linear infinite; }
+.cartoon-rain-splash { fill: none; stroke: #d7f3ff; stroke-width: 1.4; opacity: 0; animation: cartoon-rain-splash ease-out infinite; }
+.app-shell[data-theme="dark"] .cartoon-rain { opacity: .65; }
+@keyframes cartoon-drop-fall {
+  0% { transform: translate(0, 0); opacity: 0; }
+  12% { opacity: .55; }
+  82% { opacity: .55; }
+  100% { transform: translate(5px, 295px); opacity: 0; }
+}
+@keyframes cartoon-rain-splash {
+  0%, 65% { transform: scale(.4); opacity: 0; }
+  72% { opacity: .45; }
+  100% { transform: scale(1.8, 1.15); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cartoon-drop-fall { animation: none; transform: translateY(130px); opacity: .25; }
+  .cartoon-rain-splash { animation: none; opacity: .15; }
+  .cartoon-rain>g:nth-of-type(3n+1) .cartoon-drop-fall { transform: translateY(70px); }
+  .cartoon-rain>g:nth-of-type(3n+2) .cartoon-drop-fall { transform: translateY(195px); }
+}

@@ -22,6 +22,7 @@
 .home-weather { position: relative; isolation: isolate; overflow: hidden; padding: 16px 17px 12px; border: 1px solid #ffffffb3; border-radius: 25px; background: linear-gradient(125deg,#83c4ff,#5ca5fa 70%,#5196ef); color: white; box-shadow: 0 9px 23px #659cea25; }
 .home-weather::before, .home-weather::after { content: ''; position: absolute; z-index: -1; width: 280px; height: 100px; border-radius: 50%; background: #d2eaff33; right: -75px; bottom: -65px; transform: rotate(-12deg); }
 .home-weather::after { width: 220px; right: 70px; bottom: -77px; background: #ecf6ff35; transform: rotate(15deg); }
+.home-weather-heading, .home-weather-body, .home-weather-link { position: relative; z-index: 1; }
 .home-weather-heading { display: flex; justify-content: space-between; gap: 8px; align-items: center; font-size: 10px; font-weight: 600; }
 .home-live-chip { display: flex; align-items: center; gap: 5px; padding: 4px 7px; border: 1px solid #ffffff45; background: #ffffff20; border-radius: 20px; font-size: 8px; font-weight: 500; }
 .home-live-chip i { width: 5px; height: 5px; border-radius: 50%; background: #e3edff; }
