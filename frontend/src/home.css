@@ -29,6 +29,11 @@
 .home-live-chip i[data-ready="true"] { background: #cdffdf; box-shadow: 0 0 0 2px #cdffdf25; }
 .home-weather-body { display: grid; grid-template-columns: 45% minmax(0,1fr); align-items: center; min-height: 135px; gap: 9px; }
 .home-weather-art { display: block; width: 100%; max-width: 145px; filter: drop-shadow(0 7px 5px #346cad20); }
+.weather-mascot { overflow: visible; object-fit: contain; object-position: center; filter: drop-shadow(0 5px 5px #315b9830); user-select: none; }
+.home-weather-mascot { flex: 0 0 174px; width: 174px !important; height: 174px !important; max-width: none; margin-left: -18px; }
+.weather-icon-mascot { display: block; flex: 0 0 auto; }
+.day-card .weather-icon-mascot { width: 30px; height: 30px; }
+.weekly-forecast-row .weather-icon-mascot { margin: 0 8px 0 2px; }
 .home-temperature { min-width: 0; text-align: right; padding-top: 4px; }
 .home-temperature>strong { display: block; font-size: 57px; font-weight: 600; line-height: 1.1; letter-spacing: -2.5px; }
 .home-temperature>strong>span { vertical-align: top; font-size: 35px; font-weight: 500; }
@@ -90,13 +95,76 @@
 .app-shell[data-theme="dark"] .home-risk{background:#20324b;border-color:#344a68;color:#cfdbec}
 .app-shell[data-theme="dark"] .home-risk[data-risk="low"]{background:#183b37;color:#b5e2c7}.app-shell[data-theme="dark"] .home-risk[data-risk="moderate"]{background:#44391f;color:#f1d28b}.app-shell[data-theme="dark"] .home-risk[data-risk="high"]{background:#482d35;color:#ffb6ad}
 .app-shell[data-theme="dark"] .forecast-risk-card,.app-shell[data-theme="dark"] .forecast-condition-details>div>div,.app-shell[data-theme="dark"] .shelter-route-stats,.app-shell[data-theme="dark"] .shelter-map-placeholder{background:#1d3350;color:#dce8f8}
+.app-shell[data-theme="dark"] .forecast-risk-card{background:#172943;border:1px solid #46627f;box-shadow:0 6px 18px #02081245}
+.app-shell[data-theme="dark"] .forecast-risk-card:nth-child(2){background:#1a304d}
+.app-shell[data-theme="dark"] .forecast-risk-card>span{color:#edf4ff;font-size:12px;font-weight:700}
+.app-shell[data-theme="dark"] .forecast-risk-card>p{color:#d6e2f3;font-size:11px!important;line-height:1.65!important;font-weight:500}
+.app-shell[data-theme="dark"] .forecast-risk-card>strong{border:1px solid transparent;min-width:91px;text-align:center;padding:7px 10px;font-size:11px!important;font-weight:800!important;letter-spacing:.35px}
+.app-shell[data-theme="dark"] .forecast-risk-card>strong[data-risk="low"]{background:#214e3d;border-color:#58a67c;color:#c9f3db}
+.app-shell[data-theme="dark"] .forecast-risk-card>strong[data-risk="moderate"]{background:#66502a;border-color:#d2ad58;color:#fff0b8}
+.app-shell[data-theme="dark"] .forecast-risk-card>strong[data-risk="high"]{background:#68343d;border-color:#dc7a84;color:#ffd5d8}
+.app-shell[data-theme="dark"] .forecast-summary{border-top-color:#2a3d5a}
+.app-shell[data-theme="dark"] .forecast-summary>div{background:#1d3350;border:1px solid #314968;box-shadow:0 5px 16px #02081235}
+.app-shell[data-theme="dark"] .forecast-summary>div:first-child{background:linear-gradient(145deg,#263552,#1d3350);border-top:2px solid #df9c96}
+.app-shell[data-theme="dark"] .forecast-summary>div:nth-child(2){background:linear-gradient(145deg,#20384f,#1d3350);border-top:2px solid #72bd91}
+.app-shell[data-theme="dark"] .forecast-summary>div>span{color:#a8bad3}
+.app-shell[data-theme="dark"] .forecast-summary strong{color:#edf4ff}
+.app-shell[data-theme="dark"] .forecast-summary small{color:#9fb3cd}
+.app-shell[data-theme="dark"] .discharge-canvas{background:repeating-linear-gradient(to bottom,#263e60 0,#263e60 1px,transparent 1px,transparent 36px)}
+.app-shell[data-theme="dark"] .discharge-chart .chart-times>button{color:#9fb3cd}
+.app-shell[data-theme="dark"] .discharge-chart .chart-times>button:hover{color:#c4dcff;background:#203653}
+.app-shell[data-theme="dark"] .discharge-chart .chart-times>button[aria-pressed="true"]{color:#b9d8ff;background:#294663}
+
+/* Dark-mode readability: keep secondary text soft, while important labels stay crisp and prominent. */
+.app-shell[data-theme="dark"] .main-shell :is(h1,h2,h3,strong){color:#f4f7fc}
+.app-shell[data-theme="dark"] .main-shell :is(button,a){font-weight:650}
+.app-shell[data-theme="dark"] .main-shell :is(p,small,.muted){color:#c1cee0}
+.app-shell[data-theme="dark"] .section-heading h2,
+.app-shell[data-theme="dark"] .forecast-risk-card>span,
+.app-shell[data-theme="dark"] .forecast-summary>div>span,
+.app-shell[data-theme="dark"] .forecast-condition-details>h3,
+.app-shell[data-theme="dark"] .forecast-condition-details>div>div>span,
+.app-shell[data-theme="dark"] .setting-row,
+.app-shell[data-theme="dark"] .stat-row,
+.app-shell[data-theme="dark"] .quick-actions>button{color:#f4f7fc}
+.app-shell[data-theme="dark"] .forecast-risk-card>span,
+.app-shell[data-theme="dark"] .forecast-summary>div>span,
+.app-shell[data-theme="dark"] .forecast-condition-details>div>div>span,
+.app-shell[data-theme="dark"] .setting-row,
+.app-shell[data-theme="dark"] .quick-actions>button{font-weight:650}
+.app-shell[data-theme="dark"] .forecast-summary>div>span,
+.app-shell[data-theme="dark"] .forecast-condition-details>div>div>span{font-size:11px}
+.app-shell[data-theme="dark"] .forecast-summary small,
+.app-shell[data-theme="dark"] .forecast-condition-details>div>div>small,
+.app-shell[data-theme="dark"] .forecast-risk-card>p{color:#c1cee0;font-size:10px}
+.app-shell[data-theme="dark"] .forecast-risk-card>span{color:#f4f7fc!important;font-size:12px!important;font-weight:700!important}
+.app-shell[data-theme="dark"] .forecast-risk-card>p{color:#d6e2f3!important;font-size:11px!important;line-height:1.65!important}
+.app-shell[data-theme="dark"] .forecast-risk-card>strong[data-risk="low"]{background:#214e3d!important;border-color:#58a67c!important;color:#c9f3db!important}
+.app-shell[data-theme="dark"] .forecast-risk-card>strong[data-risk="moderate"]{background:#66502a!important;border-color:#d2ad58!important;color:#fff0b8!important}
+.app-shell[data-theme="dark"] .forecast-risk-card>strong[data-risk="high"]{background:#68343d!important;border-color:#dc7a84!important;color:#ffd5d8!important}
+.app-shell[data-theme="dark"] .chart-scale,
+.app-shell[data-theme="dark"] .chart-times{color:#c1cee0;font-weight:600}
+.app-shell[data-theme="dark"] .bar-chart-frame .bar-chart{background:repeating-linear-gradient(to top,transparent 0,transparent 48px,#344d70 48px,#344d70 49px)}
+.app-shell[data-theme="dark"] .bar-chart-scale,
+.app-shell[data-theme="dark"] .bar-chart small,
+.app-shell[data-theme="dark"] .report-chart-unit{color:#c1cee0}
+.app-shell[data-theme="dark"] .bar-chart>div>b{color:#edf4ff;font-weight:700}
+.app-shell[data-theme="dark"] .report-stats>div{background:#1d3350;border:1px solid #314968;box-shadow:0 5px 16px #02081235}
+.app-shell[data-theme="dark"] .report-stats>div>span{color:#dce8f8}
+.app-shell[data-theme="dark"] .report-stats strong{color:#f4f7fc}
+.app-shell[data-theme="dark"] .report-stats small{color:#b7c5d9;font-size:10px!important}
 .app-shell[data-theme="dark"] .weekly-risk[data-risk="low"]{background:#183b37;color:#b5e2c7}.app-shell[data-theme="dark"] .weekly-risk[data-risk="moderate"]{background:#44391f;color:#f1d28b}.app-shell[data-theme="dark"] .weekly-risk[data-risk="high"]{background:#482d35;color:#ffb6ad}
 .app-shell[data-theme="dark"] .icon-button,.app-shell[data-theme="dark"] .modal-close{background:#203653;border-color:#314968;color:#d9e7fa}
 .app-shell[data-theme="dark"] input:not([type="checkbox"]),.app-shell[data-theme="dark"] select{background:#0f1e33;border-color:#344b69;color:#edf4ff}.app-shell[data-theme="dark"] input::placeholder{color:#8499b6}
 .app-shell[data-theme="dark"] .modal{background:#14253d;border-color:#304461;color:#e5edf9}.app-shell[data-theme="dark"] .modal-backdrop{background:#020817bb}
 .app-shell[data-theme="dark"] .alert-item:not(.unread){background:#152741;border-color:#2a3d5a}.app-shell[data-theme="dark"] .alert-item p,.app-shell[data-theme="dark"] .alert-item small{color:#a8bad3}
 .app-shell[data-theme="dark"] .forecast-condition-details>div>div>span,.app-shell[data-theme="dark"] .forecast-condition-details>div>div>small{color:#a8bad3}
-.app-shell[data-theme="dark"] .home-connection{background:#3a3021;border-color:#57492e;color:#ecd7a6}
+.app-shell[data-theme="dark"] .home-connection{gap:12px;padding:14px 15px;border:1px solid #5a4a32;border-radius:14px;background:linear-gradient(145deg,#302d27,#252a32);box-shadow:0 8px 22px #02081255;color:#ecd9ae}
+.app-shell[data-theme="dark"] .home-connection>svg{width:20px;height:20px;margin-top:1px;color:#d7b86f}
+.app-shell[data-theme="dark"] .home-connection strong{color:#f1dfb8;font-size:12px}
+.app-shell[data-theme="dark"] .home-connection p,.app-shell[data-theme="dark"] .home-connection small{color:#c7c4bd}
+.app-shell[data-theme="dark"] .home-connection button{border-color:#76633e;border-radius:9px;background:#403929;color:#f2ddb0;box-shadow:none}
+.app-shell[data-theme="dark"] .home-connection button:hover{background:#51442d}
 .app-shell[data-theme="dark"] .toast{background:#14253d;border-color:#304461;color:#e5edf9}
 .profile-heading{background:none}
 .app-shell[data-theme="dark"] .home-weather::before,.app-shell[data-theme="dark"] .home-weather::after{background:#a8d5ff2b}
@@ -113,8 +181,9 @@
 .app-shell[data-theme="dark"] .home-page .home-readings>.card{background:#172943;border-color:#2a3d5a;color:#d9e7fa;box-shadow:0 5px 18px #02081230}
 .app-shell[data-theme="dark"] .home-page .home-readings>.card>svg{color:#8fc2ff}
 .app-shell[data-theme="dark"] .home-page .home-readings>.card>span,.app-shell[data-theme="dark"] .home-page .home-readings>.card>p,.app-shell[data-theme="dark"] .home-page .home-readings>.card>strong,.app-shell[data-theme="dark"] .home-page .home-readings>.card>strong>small{color:#bcd4f1}
-.app-shell[data-theme="dark"] .mobile-bottom-nav>button.active>span:first-child{display:grid;width:52px;height:32px;flex:0 0 52px;place-items:center;margin:-7px 0 -3px;padding:0;border:1px solid #b9ddff60;border-radius:999px;background:#91c8ff38;box-shadow:inset 0 1px 0 #e7f4ff35;color:#b9dcff}
+.app-shell[data-theme="dark"] .mobile-bottom-nav>button.active>span:first-child{display:grid;width:40px;height:40px;flex:0 0 40px;place-items:center;box-sizing:border-box;margin:-8px 0 -3px;padding:0;border:1px solid #b9ddff60;border-radius:50%;background:#91c8ff38;box-shadow:inset 0 1px 0 #e7f4ff35;color:#b9dcff}
 .app-shell[data-theme="dark"] .mobile-bottom-nav>button.active>span:first-child svg{fill:#9dcaff25;color:#b9dcff}
+.mobile-bottom-nav>button.active>span:first-child{display:grid;width:40px;height:40px;flex:0 0 40px;place-items:center;box-sizing:border-box;margin:-8px 0 -3px;padding:0;border-radius:50%}
 .app-shell[data-theme="dark"] .shelter-real-map .leaflet-tile-pane{filter:brightness(.78) invert(1) hue-rotate(180deg) contrast(.88)}
 .app-shell[data-theme="dark"] .notification-preference-card .setting-row{background:transparent;border:0;box-shadow:none}
 .profile-photo-picker{position:relative;overflow:visible;padding:0;cursor:pointer}

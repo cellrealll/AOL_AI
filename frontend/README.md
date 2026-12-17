@@ -8,7 +8,7 @@ The reference-inspired visual refresh adds a cloud mascot welcome screen, illust
 
 ## Run locally
 
-Run commands from this frontend directory (`AOL_AI/frontend`); `src/` and `public/` contain the active app. The former nested `AOL_AI-main/` copy has been consolidated: identical files were removed, while differing files and extra assets are preserved in `../archive/reference-version/`. That archive is a reference snapshot, not a separate runnable app. Its `file-manifest.json` records the SHA-256 hash and preserved location of every file from the copy, relative to the repository root.
+Run commands from this frontend directory (`AOL_AI/frontend`); `src/` and `public/` contain the active app. `npm run dev` starts the AIR launcher from the repository root, which starts the backend first and then the frontend. Keep that terminal open while using AIR. The former nested `AOL_AI-main/` copy has been consolidated: identical files were removed, while differing files and extra assets are preserved in `../archive/reference-version/`. That archive is a reference snapshot, not a separate runnable app. Its `file-manifest.json` records the SHA-256 hash and preserved location of every file from the copy, relative to the repository root.
 
 ```sh
 npm install
@@ -41,6 +41,6 @@ npm run preview
 
 ## Data
 
-Live data needs the backend (`../backend`). In development, `npm run dev` proxies `/api` to `http://127.0.0.1:8000`. Set `AIR_API_TARGET` to proxy elsewhere, or `VITE_API_URL` to call another host directly.
+Live data needs the backend (`../backend`). In development, the AIR launcher starts it automatically and Vite proxies `/api` to `http://127.0.0.1:8000`. Set `AIR_API_TARGET` to proxy elsewhere, or `VITE_API_URL` to call another host directly.
 
 Nearby meeting points come from OpenStreetMap and road routes from OSRM. Shelter availability and flood-safe access are unverified; live closures are not included. The uploaded Dijkstra routes and flood zones remain labelled simulations. External Google Fonts are optional; system font fallbacks are provided.
