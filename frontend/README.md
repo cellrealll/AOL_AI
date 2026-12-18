@@ -34,8 +34,9 @@ npm run preview
 - River flow forecast chart with local flood thresholds, plus the model's measured confidence at that location
 - Seven-day forecast, and daily / weekly / monthly reports built from the last 6 weeks of data
 - River gauge forecast: enter hourly water levels to get the AI model's 6-hour prediction
-- Interactive OpenStreetMap with nearby meeting-point search, clickable markers, driving road routes and directions
-- Route simulation tab displaying the uploaded Dijkstra outputs and synthetic flood zones, with a fixed scenario origin
+- Original blue pastel app styling, with iOS-inspired typography, map and destination sheet confined to the evacuation page.
+- Automatic GPS-based evacuation navigation: route map, destination/address, driving distance/ETA, Indonesian/English directions and alternative destinations. Published BPBD Jakarta locations are preferred when available; explicit OSM emergency points provide fallback coverage. Opening and flood-free access remain unconfirmed. Route lines do not imply flood-safe roads.
+- Experimental routing controls are removed from the main user flow. The shared research engine and old simulation components remain available to developers.
 - Emergency checklist and notifications
 - Profile and preferences stored in localStorage
 
@@ -43,4 +44,4 @@ npm run preview
 
 Live data needs the backend (`../backend`). In development, the AIR launcher starts it automatically and Vite proxies `/api` to `http://127.0.0.1:8000`. Set `AIR_API_TARGET` to proxy elsewhere, or `VITE_API_URL` to call another host directly.
 
-Nearby meeting points come from OpenStreetMap and road routes from OSRM. Shelter availability and flood-safe access are unverified; live closures are not included. The uploaded Dijkstra routes and flood zones remain labelled simulations. External Google Fonts are optional; system font fallbacks are provided.
+Evacuation destinations come from the bundled BPBD Jakarta catalog or explicit OpenStreetMap emergency-point tags; driving routes come from OSRM. Opening, capacity and flood-free access are unconfirmed, and live closures are not included. Experimental simulation controls are kept out of the navigation page. System typography is used for the iOS-inspired UI.

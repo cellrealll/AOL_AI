@@ -21,6 +21,10 @@ node dev.mjs
 
 Open http://localhost:5174. The launcher waits for the backend before starting the frontend, reuses an existing AIR backend, and stops services it started when you press Ctrl+C. If port 5174 is already occupied, stop the previous frontend first.
 
+The map page automatically finds nearby evacuation destinations from the device location and displays driving directions. It uses 120 published BPBD Jakarta flood evacuation locations, with explicit emergency meeting points from OpenStreetMap as a fallback outside catalog coverage. The backend compares road distances to up to five nearby destinations; users can view directions or choose another destination. Restart an already-running backend after updating the code.
+
+Published destinations are not a guarantee of present safety: opening, available capacity, flooding and accessible entrances are unknown. Road directions do not avoid live flooding or closures. The `air_routing` research engine and demo API remain available for development; experimental controls are not part of the user-facing navigation page.
+
 To install dependencies or run the services separately:
 
 1. Backend (from `backend/`, Windows PowerShell):

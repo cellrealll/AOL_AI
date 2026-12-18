@@ -4,6 +4,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ExternalLink, MapPin
 import { fetchDrivingDirections, fetchNearbyShelters, fetchRouteSimulation, fetchShelterRoute } from './api.js';
 import 'leaflet/dist/leaflet.css';
 import './shelter-map.css';
+import EvacuationPlanner from './EvacuationPlanner.jsx';
 
 const distance = meters => meters < 1000 ? `${Math.round(meters)} m` : `${(meters / 1000).toFixed(1)} km`;
 const palette = { standard_dijkstra: '#e2a03c', closure_only_dijkstra: '#956bd5', risk_aware_dijkstra: '#3ca786' };
@@ -250,7 +251,8 @@ export default function ShelterNavigation({ coordinates, placeName, onLocate, lo
   const refresh = () => setReload(value => value + 1);
 
   return <div className="shelter-navigation">
-    <div className="segmented shelter-tabs" aria-label="Map mode">{[['nearby', 'Nearby places'], ['simulation', 'Route simulation']].map(([id, label]) => <button key={id} aria-pressed={mode === id} className={mode === id ? 'selected' : ''} onClick={() => changeMode(id)}>{label}</button>)}</div>
+    <div className="segmented shelter-tabs" aria-label="Map mode">{[['nearby', 'Nearby places'], ['evacuation', isIndonesian ? 'Routing evakuasi' : 'Evacuation routing'], ['simulation', 'Route simulation']].map(([id, label]) => <button key={id} aria-pressed={mode === id} className={mode === id ? 'selected' : ''} onClick={() => changeMode(id)}>{label}</button>)}</div>
+    {mode === 'evacuation' ? <EvacuationPlanner isIndonesian={isIndonesian}/> : <>
     <section className="card shelter-map-card"><div className="shelter-map-heading"><div><h2>{simulation ? 'Dijkstra route comparison' : 'Find a place nearby'}</h2><p>{simulation ? 'Fixed scenario in Jakarta · simulation only' : placeName}</p></div><button className="icon-button" aria-label="Refresh map data" onClick={refresh}><RefreshCw size={16}/></button></div>
       {!simulation && <div className="shelter-search-controls"><button type="button" onClick={onLocate} disabled={locating}><Navigation size={14}/>{locating ? 'Finding location…' : 'Use my location'}</button><label className="shelter-radius-control"><span>Within</span><span className="shelter-radius-input"><span className="shelter-radius-stepper"><button type="button" aria-label={isIndonesian ? 'Kurangi radius pencarian' : 'Decrease search radius'} disabled={radius <= radiusOptions[0]} onClick={() => shiftRadius(-1)}><ChevronLeft size={13}/></button><span className="shelter-radius-value" aria-label={isIndonesian ? 'Radius pencarian' : 'Search radius'}>{radius / 1000}</span><button type="button" aria-label={isIndonesian ? 'Tambah radius pencarian' : 'Increase search radius'} disabled={radius >= radiusOptions.at(-1)} onClick={() => shiftRadius(1)}><ChevronRight size={13}/></button></span><small>km</small></span></label></div>}
       {!simulation && locationError && <p className="shelter-error" role="alert">{locationError}</p>}
@@ -290,5 +292,6 @@ export default function ShelterNavigation({ coordinates, placeName, onLocate, lo
     {simulation && demoRouting.loading && <p className="shelter-message" role="status">Calculating street directions…</p>}
     {simulation && demoRouting.error && <p className="shelter-error" role="alert">{demoRouting.error}</p>}
     {simulation && demoRouting.data && <section ref={demoRouteDetailsRef} className="card shelter-road-route" aria-label="Driving directions"><span className="status-pill blue-pill">Driving route · OpenStreetMap</span><h3>To {demoRouting.data.destination.name}</h3><div className="shelter-route-stats"><strong>{distance(demoRouting.data.distance_m)}</strong><strong>~{Math.max(1, Math.round(demoRouting.data.duration_s / 60))} min</strong></div><RoutePlayback route={demoRouting.data} progress={playback.progress} playing={playback.playing} onToggle={togglePlayback} onReset={resetPlayback} isIndonesian={isIndonesian}/><p className="shelter-notice">{demoRouting.data.notice} This road route is separate from the synthetic risk comparison above.</p><ol>{demoRouting.data.steps.map((step, index) => <li key={index}><span>{step.instruction}</span><small>{distance(step.distance_m)} · ~{Math.max(1, Math.round(step.duration_s / 60))} min</small></li>)}</ol></section>}
+    </>}
   </div>;
 }

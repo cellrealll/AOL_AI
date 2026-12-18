@@ -248,15 +248,15 @@
 .app-shell[data-theme="dark"] .alert-item .icon-tile.amber{background:#f2c96e20;color:#f1d28b}
 .app-shell[data-theme="dark"] .alert-item .icon-tile.pale-red{background:#ff8e8e20;color:#ffb6ad}
 .app-shell[data-theme="dark"] .alert-item .icon-tile.blue{background:#7aafff20;color:#a9caff}
-.app-shell h1{font-size:17px!important;font-weight:800;line-height:1.3;letter-spacing:-.3px}
-.app-shell h2{font-size:15px!important;font-weight:800;line-height:1.35;letter-spacing:-.15px}
-.app-shell h3{font-size:13px!important;font-weight:750;line-height:1.4;letter-spacing:-.1px}
-.app-shell .topbar>h1{font-size:16px!important;font-weight:800}
-.app-shell :is(p,small,label,button,a,li,span):not(.leaflet-container *):not(.chart *):not(.air-brand *):not(.welcome-brand *):not(.home-temperature>strong>span):not(.weather-temp>span){font-size:11px!important}
-.app-shell :is(small,label,li,span):not(.leaflet-container *):not(.chart *):not(.air-brand *):not(.welcome-brand *):not(.home-temperature>strong>span):not(.weather-temp>span){font-weight:600}
-.app-shell :is(button,a):not(.leaflet-container *):not(.chart *){font-weight:650}
-.app-shell p:not(.leaflet-container *):not(.chart *){font-weight:500;line-height:1.6}
-.app-shell main strong{font-weight:750}
+.app-shell:not([data-page="map"]) h1{font-size:17px!important;font-weight:800;line-height:1.3;letter-spacing:-.3px}
+.app-shell:not([data-page="map"]) h2{font-size:15px!important;font-weight:800;line-height:1.35;letter-spacing:-.15px}
+.app-shell:not([data-page="map"]) h3{font-size:13px!important;font-weight:750;line-height:1.4;letter-spacing:-.1px}
+.app-shell:not([data-page="map"]) .topbar>h1{font-size:16px!important;font-weight:800}
+.app-shell:not([data-page="map"]) :is(p,small,label,button,a,li,span):not(.leaflet-container *):not(.chart *):not(.air-brand *):not(.welcome-brand *):not(.home-temperature>strong>span):not(.weather-temp>span):not(.phone-status *){font-size:11px!important}
+.app-shell:not([data-page="map"]) :is(small,label,li,span):not(.leaflet-container *):not(.chart *):not(.air-brand *):not(.welcome-brand *):not(.home-temperature>strong>span):not(.weather-temp>span):not(.phone-status *){font-weight:600}
+.app-shell:not([data-page="map"]) :is(button,a):not(.leaflet-container *):not(.chart *){font-weight:650}
+.app-shell:not([data-page="map"]) p:not(.leaflet-container *):not(.chart *){font-weight:500;line-height:1.6}
+.app-shell:not([data-page="map"]) main strong{font-weight:750}
 .tips-card .kit-sublist{padding:9px 10px 10px 13px;border-left:2px solid #b8d5f5;border-radius:0 12px 12px 0;background:#f5f9ff}
 .tips-card .kit-checklist-item{border-radius:8px;transition:background .16s,color .16s}
 .tips-card .kit-checklist-item:hover{background:#eaf3ff}

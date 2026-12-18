@@ -43,6 +43,21 @@ export const fetchDrivingDirections = (origin, destination, signal) => {
 };
 export const fetchRouteSimulation = signal => request('/api/navigation/demo', { signal });
 
+export const fetchEvacuationDestination = (coords, destinationId, options = {}, signal) => {
+  const params = new URLSearchParams({ lat: coords.latitude, lon: coords.longitude });
+  if (destinationId) params.set('destination_id', destinationId);
+  // mode, party_size, max_distance_m, area_risk and situation answers; empty values are omitted.
+  Object.entries(options).forEach(([key, value]) => { if (value !== undefined && value !== null && value !== '') params.set(key, String(value)); });
+  return request(`/api/navigation/evacuate?${params}`, { signal });
+};
+
+export const fetchEvacuationRoutes = (settings, signal) => request('/api/evacuation/routes', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ ...settings, demo: true }),
+  signal,
+});
+
 export function useAreaName(coordinates) {
   const latitude = coordinates?.latitude;
   const longitude = coordinates?.longitude;

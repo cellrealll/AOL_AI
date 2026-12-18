@@ -1,0 +1,1211 @@
+{
+  "source": "BPBD DKI Jakarta",
+  "source_url": "https://gis-bpbd.jakarta.go.id/open-data-bpbd/assets/geojson/TITIK%20LOKASI%20PENGUNGSIAN.geojson",
+  "portal_url": "https://gis-bpbd.jakarta.go.id/open-data-bpbd/",
+  "retrieved_at": "2026-12-18T06:41:50.212261+00:00",
+  "observed_at": null,
+  "coverage": "DKI Jakarta",
+  "notice": "Published flood evacuation locations. Opening, capacity and current flood/access conditions are not provided. KK/JIWA fields are not treated as available capacity.",
+  "places": [
+    {
+      "id": "bpbd/1",
+      "name": "Apartment Batavia",
+      "latitude": -6.21131429531059,
+      "longitude": 106.813643229306,
+      "address": "Jl. K.H. Mas Mansyur",
+      "district": "TANAH ABANG",
+      "village": "KARET TENGSIN",
+      "city": "JAKARTA PUSAT"
+    },
+    {
+      "id": "bpbd/2",
+      "name": "Masjid Matlaul Anwar",
+      "latitude": -6.20813566340348,
+      "longitude": 106.814912256774,
+      "address": "Jl. Karet Pasar Baru Barat IV 8 RT 006 RW 04",
+      "district": "TANAH ABANG",
+      "village": "KARET TENGSIN",
+      "city": "JAKARTA PUSAT"
+    },
+    {
+      "id": "bpbd/3",
+      "name": "Gor Kel. Karet Tengsin",
+      "latitude": -6.20760182627445,
+      "longitude": 106.813529534319,
+      "address": "Jl. Mutiara No.16, RW.5",
+      "district": "TANAH ABANG",
+      "village": "KARET TENGSIN",
+      "city": "JAKARTA PUSAT"
+    },
+    {
+      "id": "bpbd/4",
+      "name": "Rptra Segas",
+      "latitude": -6.20388276541974,
+      "longitude": 106.816581234634,
+      "address": "Jl. Karet Pasar Baru Barat I No.004 /06, RT.6",
+      "district": "TANAH ABANG",
+      "village": "KARET TENGSIN",
+      "city": "JAKARTA PUSAT"
+    },
+    {
+      "id": "bpbd/5",
+      "name": "Masjid Itishom",
+      "latitude": -6.20344566376557,
+      "longitude": 106.818945875625,
+      "address": "Jl. Karet H. Abdul Jalil No.9, RT.10/RW.9",
+      "district": "TANAH ABANG",
+      "village": "KARET TENGSIN",
+      "city": "JAKARTA PUSAT"
+    },
+    {
+      "id": "bpbd/6",
+      "name": "Parkiran Prince Center",
+      "latitude": -6.20643112221972,
+      "longitude": 106.821742881857,
+      "address": "Prince Center, Jl. Jend Sudirman Kav 3-4, RT.10, RT.10/RW.11",
+      "district": "TANAH ABANG",
+      "village": "KARET TENGSIN",
+      "city": "JAKARTA PUSAT"
+    },
+    {
+      "id": "bpbd/7",
+      "name": "Masjid Al Jihad",
+      "latitude": -6.18064008845571,
+      "longitude": 106.854239200056,
+      "address": "Jl. Kramat Jaya Baru 2F RT.1/RW.1",
+      "district": "JOHAR BARU",
+      "village": "JOHAR BARU",
+      "city": "JAKARTA PUSAT"
+    },
+    {
+      "id": "bpbd/8",
+      "name": "Masjid An-Nur",
+      "latitude": -6.16371632280984,
+      "longitude": 106.83561992008,
+      "address": "JL. Kelinci II, No. 3 RT. 012/04, Sawah Besar, RT.13/RW.4",
+      "district": "SAWAH BESAR",
+      "village": "PASAR BARU",
+      "city": "JAKARTA PUSAT"
+    },
+    {
+      "id": "bpbd/9",
+      "name": "Rs Siloam",
+      "latitude": -6.1625075296233,
+      "longitude": 106.836308528817,
+      "address": "Jl. Pasar Baru Timur Dalam No.9, RT.10/RW.4",
+      "district": "SAWAH BESAR",
+      "village": "PASAR BARU",
+      "city": "JAKARTA PUSAT"
+    },
+    {
+      "id": "bpbd/10",
+      "name": "Smp 143",
+      "latitude": -6.10828043783143,
+      "longitude": 106.934408671149,
+      "address": "Jl. Cilincing Bakti No.9 No.1, RT.1/RW.6",
+      "district": "CILINCING",
+      "village": "CILINCING",
+      "city": "JAKARTA UTARA"
+    },
+    {
+      "id": "bpbd/11",
+      "name": "Sdn 02 Cilincing",
+      "latitude": -6.10726319797183,
+      "longitude": 106.933001680838,
+      "address": "Jl. Cilincing Bakti No.21, RT.4/RW.9",
+      "district": "CILINCING",
+      "village": "CILINCING",
+      "city": "JAKARTA UTARA"
+    },
+    {
+      "id": "bpbd/12",
+      "name": "Rusun Semper Barat",
+      "latitude": -6.13481674999864,
+      "longitude": 106.928337057653,
+      "address": "Jl. Belibis V No.Kel, RT.15/RW.4",
+      "district": "CILINCING",
+      "village": "SEMPER BARAT",
+      "city": "JAKARTA UTARA"
+    },
+    {
+      "id": "bpbd/13",
+      "name": "Rptra Triputra Persada & Aula Cece Rahma",
+      "latitude": -6.13446134983878,
+      "longitude": 106.925922742313,
+      "address": "RPTRA TRIPUTRA PERSADA HIJAU, ASRAMA LINGKUNGAN HIDUP, RT.3/RW.3",
+      "district": "CILINCING",
+      "village": "SEMPER BARAT",
+      "city": "JAKARTA UTARA"
+    },
+    {
+      "id": "bpbd/14",
+      "name": "Smp Yaspi",
+      "latitude": -6.13427654976125,
+      "longitude": 106.924932271145,
+      "address": "Jl. Kebersihan No.1, RT.4/RW.4",
+      "district": "CILINCING",
+      "village": "SEMPER BARAT",
+      "city": "JAKARTA UTARA"
+    },
+    {
+      "id": "bpbd/15",
+      "name": "Rptra Intiland Teduh",
+      "latitude": -6.12939798249731,
+      "longitude": 106.926201999981,
+      "address": "Jl. Komp. Pemadam Kebakaran No.71, RT.14/RW.1",
+      "district": "CILINCING",
+      "village": "SEMPER BARAT",
+      "city": "JAKARTA UTARA"
+    },
+    {
+      "id": "bpbd/16",
+      "name": "Masjid Baiturahim",
+      "latitude": -6.15548799348554,
+      "longitude": 106.921797144164,
+      "address": "Jl. Rorotan Lama No.19, RT.8/RW.7",
+      "district": "CILINCING",
+      "village": "SUKAPURA",
+      "city": "JAKARTA UTARA"
+    },
+    {
+      "id": "bpbd/17",
+      "name": "Kantor Kel. Peg. Dua",
+      "latitude": -6.15404527652182,
+      "longitude": 106.91085684707,
+      "address": "Blok PA 3, Jl. Raya Kelapa Nias No.8, RT.1/RW.14",
+      "district": "KELAPA GADING",
+      "village": "PEGANGSAAN DUA",
+      "city": "JAKARTA UTARA"
+    },
+    {
+      "id": "bpbd/18",
+      "name": "Sd 09 Pejagalan",
+      "latitude": -6.13728857911794,
+      "longitude": 106.789545708228,
+      "address": "Jl Cenang I RT.1/RW.16",
+      "district": "PENJARINGAN",
+      "village": "PEJAGALAN",
+      "city": "JAKARTA UTARA"
+    },
+    {
+      "id": "bpbd/19",
+      "name": "Masjid Baitul Muttaqin",
+      "latitude": -6.14115225292566,
+      "longitude": 106.77798649998,
+      "address": "Jl. Gusti Permata 9 No.11, RT.3/RW.14",
+      "district": "PENJARINGAN",
+      "village": "PEJAGALAN",
+      "city": "JAKARTA UTARA"
+    },
+    {
+      "id": "bpbd/20",
+      "name": "Kantor Kelurahan",
+      "latitude": -6.13309584922792,
+      "longitude": 106.779873257654,
+      "address": "Jl. Boncel No.1, RT.8/RW.12",
+      "district": "PENJARINGAN",
+      "village": "PEJAGALAN",
+      "city": "JAKARTA UTARA"
+    },
+    {
+      "id": "bpbd/21",
+      "name": "6. Masjid Baitunnur Rt 09/03",
+      "latitude": -6.16714053187849,
+      "longitude": 106.700666828835,
+      "address": "Jl. Kp. Malang No.Rt09/03, RT.9/RW.3",
+      "district": "KALIDERES",
+      "village": "SEMANAN",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/22",
+      "name": "12. Kantor Pdi",
+      "latitude": -6.17347196783989,
+      "longitude": 106.703096128819,
+      "address": "Jl. Semanan Pintu Air No.08, RT.10/RW.8",
+      "district": "KALIDERES",
+      "village": "SEMANAN",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/23",
+      "name": "15. Kantor Kelurahan Semanan Rw 07",
+      "latitude": -6.15983389531553,
+      "longitude": 106.705249713477,
+      "address": "Jl. Semanan Raya No.45, RT.6/RW.7",
+      "district": "KALIDERES",
+      "village": "SEMANAN",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/24",
+      "name": "16. Sekolah Sd 02 Semanan",
+      "latitude": -6.15952832830695,
+      "longitude": 106.705383728818,
+      "address": "Jl. Semanan Raya No.38, RT.6/RW.7",
+      "district": "KALIDERES",
+      "village": "SEMANAN",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/25",
+      "name": "Rptra Anggrek",
+      "latitude": -6.12142104022001,
+      "longitude": 106.716905576648,
+      "address": "Jl. Komp. Kebersihan, RT.8/RW.4",
+      "district": "KALIDERES",
+      "village": "TEGAL ALUR",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/26",
+      "name": "Sdn 01 Kembangan",
+      "latitude": -6.17589433677633,
+      "longitude": 106.734039869274,
+      "address": "1, Jl. Kembangan Utara No.83, RT.1/RW.2",
+      "district": "KEMBANGAN",
+      "village": "KEMBANGAN UTARA",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/27",
+      "name": "Jl. Nuri I Rt 008/06 (Tk Al Amin & Yayasan Putri Mandiri)",
+      "latitude": -6.14385895416356,
+      "longitude": 106.722096028835,
+      "address": "Jl. Nuri I No.15, RT.8/RW.6",
+      "district": "CENGKARENG",
+      "village": "CENGKARENG BARAT",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/28",
+      "name": "Masjid Assalam (Jl. Merpati Ii Rt 005/06)",
+      "latitude": -6.14430932156816,
+      "longitude": 106.722755084637,
+      "address": "Jalan Utama V No. 11 RT6/RW3",
+      "district": "CENGKARENG",
+      "village": "CENGKARENG BARAT",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/29",
+      "name": "Masjid Al Barokah (Jl. Cendrawasih Raya Rt 008/07)",
+      "latitude": -6.1433229163445,
+      "longitude": 106.725935976644,
+      "address": "Jl. Cendrawasih Raya Rt.08/RW.07",
+      "district": "CENGKARENG",
+      "village": "CENGKARENG BARAT",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/30",
+      "name": "Gereja Trinitas (Jl. Utama V Rt 011/03)",
+      "latitude": -6.14665002260238,
+      "longitude": 106.725474628817,
+      "address": "Jl. Bambu Kuning IX No.11, RT.11/RW.3",
+      "district": "CENGKARENG",
+      "village": "CENGKARENG BARAT",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/31",
+      "name": "Masjid Baiturrahman (Jl. Mesjid Raya Rt 008/06)",
+      "latitude": -6.14581616289988,
+      "longitude": 106.720546161075,
+      "address": "Jl. Mesjid Raya RT.08/RW.06",
+      "district": "CENGKARENG",
+      "village": "CENGKARENG BARAT",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/32",
+      "name": "Sdn 07 Pagi Cengbar, Jl. Rawa Kramat Rt 004/04",
+      "latitude": -6.15191468403883,
+      "longitude": 106.724763099962,
+      "address": "Jl. Rawa Kramat RT.04/RW.04",
+      "district": "CENGKARENG",
+      "village": "CENGKARENG BARAT",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/33",
+      "name": "Masjid Rw Kh. Hasyim Asyari Rw 14",
+      "latitude": -6.15874939558002,
+      "longitude": 106.71614574231,
+      "address": "Jl. Rusunawa Pesakih No.14, RT.3/RW.14",
+      "district": "CENGKARENG",
+      "village": "DURI KOSAMBI",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/34",
+      "name": "Sdn 05 Dan 014, Kapuk Rw 01",
+      "latitude": -6.14288502262573,
+      "longitude": 106.768575957671,
+      "address": "Jl. Mawar SCB No.7, RW.1",
+      "district": "CENGKARENG",
+      "village": "KAPUK",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/35",
+      "name": "Smp 100, Rw 08",
+      "latitude": -6.14261264743574,
+      "longitude": 106.749057125555,
+      "address": "Jl. Obsidian No.1, RT.3/RW.8",
+      "district": "CENGKARENG",
+      "village": "KAPUK",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/36",
+      "name": "Masjid Jami' Al Amin, Rt. 017  Rw 012",
+      "latitude": -6.13734197937071,
+      "longitude": 106.750566081373,
+      "address": "Jl. Alamin No.165, RT.3/RW.12",
+      "district": "CENGKARENG",
+      "village": "KAPUK",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/37",
+      "name": "8.Masjid At-Taqwa Rw.002",
+      "latitude": -6.14999812005859,
+      "longitude": 106.764340935921,
+      "address": "Jl. Pool PPD B No.6, RT.6/RW.2",
+      "district": "CENGKARENG",
+      "village": "KEDAUNG KALI ANGKE",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/38",
+      "name": "20.Masjid Uswatun Hasanah",
+      "latitude": -6.15702735345686,
+      "longitude": 106.765578081138,
+      "address": "JL. Kedaung Kaliangke, RT. 01/05",
+      "district": "CENGKARENG",
+      "village": "KEDAUNG KALI ANGKE",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/39",
+      "name": "23.Masjid Darul Arqom Rt.004/Rw005",
+      "latitude": -6.15591756140343,
+      "longitude": 106.76703719239,
+      "address": "Jalan Swadaya Daan Mogot, RT.6/RW.5",
+      "district": "CENGKARENG",
+      "village": "KEDAUNG KALI ANGKE",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/40",
+      "name": "28.Masjid Al-Fudholla Rt.001/Rw.008",
+      "latitude": -6.15764908992329,
+      "longitude": 106.756164396719,
+      "address": "Gg. H. Musanif No.49, RT.1/RW.8",
+      "district": "CENGKARENG",
+      "village": "KEDAUNG KALI ANGKE",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/41",
+      "name": "Rptra Carina Sayang",
+      "latitude": -6.16505079269449,
+      "longitude": 106.744212196719,
+      "address": "Jl. Kacang Tanah Raya, RT.5/RW.10",
+      "district": "CENGKARENG",
+      "village": "RAWA BUAYA",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/42",
+      "name": "Masjid Al Ittihadiyah",
+      "latitude": -6.15830464829245,
+      "longitude": 106.729603169855,
+      "address": "JL. Rawa Buaya, RT.03/RW.04",
+      "district": "CENGKARENG",
+      "village": "RAWA BUAYA",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/43",
+      "name": "Sekolah Vianney",
+      "latitude": -6.17130632896803,
+      "longitude": 106.729883752537,
+      "address": "Jl. Bojong Raya No.98, RT.14/RW.4",
+      "district": "CENGKARENG",
+      "village": "RAWA BUAYA",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/44",
+      "name": "Sekolah Sdn 07,08",
+      "latitude": -6.16464536548221,
+      "longitude": 106.733139812824,
+      "address": "Jl. Bojong Raya No.7, RT.2/RW.4",
+      "district": "CENGKARENG",
+      "village": "RAWA BUAYA",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/45",
+      "name": "Rptra Intiland",
+      "latitude": -6.16921446149713,
+      "longitude": 106.734291667883,
+      "address": "Jl. Bojong Raya No.66, RT.5/RW.5",
+      "district": "CENGKARENG",
+      "village": "RAWA BUAYA",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/46",
+      "name": "Sekolah Trinitas",
+      "latitude": -6.16254809198702,
+      "longitude": 106.744188752537,
+      "address": "Jl. Klingkit No.01, RT.1/RW.12",
+      "district": "CENGKARENG",
+      "village": "RAWA BUAYA",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/47",
+      "name": "3. Sdn 09 Kedoya Utara Rt. 014/08",
+      "latitude": -6.16205519230938,
+      "longitude": 106.764487354392,
+      "address": "Jl. Kedoya Raya Pesing Koneng No.RT. 010/08, RT.14/RW.8",
+      "district": "KEBON JERUK",
+      "village": "KEDOYA UTARA",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/48",
+      "name": "Sd Negeri Manggarai 01 Pagi",
+      "latitude": -6.21287463982807,
+      "longitude": 106.85606066021,
+      "address": "Jl. Manggarai Utara 1 No.6, RT.1/RW.1",
+      "district": "TEBET",
+      "village": "MANGGARAI",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/49",
+      "name": "Kantor Kelurahan Manggarai",
+      "latitude": -6.21756871527753,
+      "longitude": 106.85117859672,
+      "address": "Jl. Lap.Menara Air, RT.7/RW.11",
+      "district": "TEBET",
+      "village": "BUKIT DURI",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/50",
+      "name": "Masjid Al-Aliyah",
+      "latitude": -6.23489918413895,
+      "longitude": 106.862179802285,
+      "address": "JL H, RT 09 RW 09, Tebet, RT.6/RW.14",
+      "district": "TEBET",
+      "village": "KEBON BARU",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/51",
+      "name": "Masjid Al-Atiq",
+      "latitude": -6.22463128712484,
+      "longitude": 106.865759925556,
+      "address": "Jl. Kp. Melayu Besar No.1, RT.3/RW.1",
+      "district": "TEBET",
+      "village": "KEBON BARU",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/52",
+      "name": "Gor Kecamatan (Belakang Tni Al)",
+      "latitude": -6.23984909965376,
+      "longitude": 106.77151632893,
+      "address": "Komp. Seskoal, RT.1/RW.11, RT.1/RW.11",
+      "district": "KEBAYORAN LAMA",
+      "village": "CIPULIR",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/53",
+      "name": "Gor Peninggaran (Seskoal)",
+      "latitude": -6.24525796644097,
+      "longitude": 106.771305939047,
+      "address": "No. 70, Jalan Peninggaran Barat IV No. 3",
+      "district": "KEBAYORAN LAMA",
+      "village": "KEBAYORAN LAMA UTARA",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/54",
+      "name": "Rptra Dwi Chandra Loka",
+      "latitude": -6.23985141580908,
+      "longitude": 106.775607386837,
+      "address": "4, RT.4/RW.9",
+      "district": "KEBAYORAN LAMA",
+      "village": "KEBAYORAN LAMA UTARA",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/55",
+      "name": "Gedung Icon",
+      "latitude": -6.2348647572709,
+      "longitude": 106.821833939047,
+      "address": "Jl. Kh. Abdul Rochim No.1, RT.9/RW.1",
+      "district": "MAMPANG PRAPATAN",
+      "village": "KUNINGAN BARAT",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/56",
+      "name": "Masjid At Taisir",
+      "latitude": -6.23345260784695,
+      "longitude": 106.818713559906,
+      "address": "Rt. 005/04, Jl. Poncol Jaya, RT.5/RW.4",
+      "district": "MAMPANG PRAPATAN",
+      "village": "KUNINGAN BARAT",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/57",
+      "name": "Masjid Darussalam Sebelah Puskel",
+      "latitude": -6.23729801964456,
+      "longitude": 106.818867725556,
+      "address": "Jl. Poncol Jaya No.34, RW.5",
+      "district": "MAMPANG PRAPATAN",
+      "village": "KUNINGAN BARAT",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/58",
+      "name": "Masjid Al Falah",
+      "latitude": -6.24333589585935,
+      "longitude": 106.824645283229,
+      "address": "Jalan Mampang Prapatan I No.59, RT.5/RW.6",
+      "district": "MAMPANG PRAPATAN",
+      "village": "MAMPANG PRAPATAN",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/59",
+      "name": "Masjid Ariyad",
+      "latitude": -6.24270693035443,
+      "longitude": 106.834393983229,
+      "address": "Jl. Tegal Parang Utara VI No.16, RT.16/RW.4",
+      "district": "MAMPANG PRAPATAN",
+      "village": "MAMPANG PRAPATAN",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/60",
+      "name": "Masjid Daarut Taqwa",
+      "latitude": -6.24061511694266,
+      "longitude": 106.822665996973,
+      "address": "Gg. Jati No.RT.2, RT.2/RW.1",
+      "district": "MAMPANG PRAPATAN",
+      "village": "MAMPANG PRAPATAN",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/61",
+      "name": "Halaman Masjid Al-Istiqmal, Musholla Al-Badru Dan Majlis Taklim Rt. 0010",
+      "latitude": -6.25213323856894,
+      "longitude": 106.82569147488,
+      "address": "JL. Mampang Prapatan XVI, RT. 01 RW. 03",
+      "district": "MAMPANG PRAPATAN",
+      "village": "TEGAL PARANG",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/62",
+      "name": "Halaman Masjid Al-Istiqomah        { Jl. Masjid Al-Istiqomah, Rt.5/Rw.5, Tegal Parang}",
+      "latitude": -6.24652203221676,
+      "longitude": 106.832461267884,
+      "address": "Jl. Masjid Al-Istiqomah No.5, RW.5",
+      "district": "MAMPANG PRAPATAN",
+      "village": "TEGAL PARANG",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/63",
+      "name": "Halaman Masjid Baitul Halim     {Jl. Mampang Prapatan V, Rt.5/Rw.3, Tegal Parang}",
+      "latitude": -6.24784456307503,
+      "longitude": 106.823679539047,
+      "address": "Jl. Mampang Prapatan V No.3, RT.5/RW.3",
+      "district": "MAMPANG PRAPATAN",
+      "village": "TEGAL PARANG",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/64",
+      "name": "Mesjid Al Furqon",
+      "latitude": -6.28205065399279,
+      "longitude": 106.831240961813,
+      "address": "Jl. jatipadang Utara Dalam, RT.9/RW.2",
+      "district": "PASAR MINGGU",
+      "village": "JATI PADANG",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/65",
+      "name": "Pendopo Wiraguna Rt 001",
+      "latitude": -6.28123477235452,
+      "longitude": 106.828954102856,
+      "address": "RT.1/RW.5",
+      "district": "PASAR MINGGU",
+      "village": "JATI PADANG",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/66",
+      "name": "Masjid Ar Ridwan Rt 006/09",
+      "latitude": -6.29263581157763,
+      "longitude": 106.828502294866,
+      "address": "Jl. Jati Padang Raya No.50, RT.6/RW.9",
+      "district": "PASAR MINGGU",
+      "village": "JATI PADANG",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/67",
+      "name": "Yayasan Al Achyar",
+      "latitude": -6.27462415229304,
+      "longitude": 106.815454794865,
+      "address": "Jl. Benda Raya Gg. Masjid No.10, RT.11/RW.4",
+      "district": "PASAR MINGGU",
+      "village": "CILANDAK TIMUR",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/68",
+      "name": "Sekolah Nis",
+      "latitude": -6.28606588225498,
+      "longitude": 106.80990679262,
+      "address": "Jalan NIS, Jl. Kenanga Terusan Jl. Ampera Raya No.1, RT.4/RW.3",
+      "district": "PASAR MINGGU",
+      "village": "CILANDAK TIMUR",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/69",
+      "name": "Rptra Baung",
+      "latitude": -6.30471679682269,
+      "longitude": 106.836093439048,
+      "address": "Jl. Baung III No.12, RT.4/RW.2",
+      "district": "PASAR MINGGU",
+      "village": "KEBAGUSAN",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/70",
+      "name": "Rusun Pengadegan",
+      "latitude": -6.25037648948544,
+      "longitude": 106.860274954393,
+      "address": "Jl. Pengadegan Timur I, RT.7/RW.1",
+      "district": "PANCORAN",
+      "village": "PENGADEGAN",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/71",
+      "name": "Gor Kecamatan Pancoran",
+      "latitude": -6.25061142936394,
+      "longitude": 106.861292254393,
+      "address": "Jl. Pengadegan Timur 1 No. 9d RT.6/RW.1",
+      "district": "PANCORAN",
+      "village": "PENGADEGAN",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/72",
+      "name": "Kecamatan Pancoran",
+      "latitude": -6.25119525969064,
+      "longitude": 106.857033910211,
+      "address": "Jl. Pengadegan Timur No.12, RT.12/RW.5",
+      "district": "PANCORAN",
+      "village": "PENGADEGAN",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/73",
+      "name": "Masjid Raudatul Solihin",
+      "latitude": -6.2455,
+      "longitude": 106.8594,
+      "address": "Jl. Cikoko No.32, RT.1/RW.1",
+      "district": "PANCORAN",
+      "village": "CIKOKO",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/74",
+      "name": "Musholla Ainul Yakin",
+      "latitude": -6.26491,
+      "longitude": 106.832,
+      "address": "Jl. G.M.Ainul Yaqin No.27, RT.1/RW.9\n",
+      "district": "PANCORAN",
+      "village": "KALIBATA",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/75",
+      "name": "Musholah Nurul Islam",
+      "latitude": -6.24506,
+      "longitude": 106.8363,
+      "address": "Gg. Jati No.RT.2, RT.2/RW.1",
+      "district": "PANCORAN",
+      "village": "PANCORAN",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/76",
+      "name": "Sdn 05 Rawajati",
+      "latitude": -6.26122,
+      "longitude": 106.8565,
+      "address": "JL. Mampang Prapatan XVI, RT. 01 RW. 03",
+      "district": "PANCORAN",
+      "village": "RAWA JATI",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/77",
+      "name": "Masjid Hizbulwaton",
+      "latitude": -6.2605,
+      "longitude": 106.8576,
+      "address": "Jl. Masjid Al-Istiqomah No.5, RW.5",
+      "district": "PANCORAN",
+      "village": "RAWA JATI",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/78",
+      "name": "Puskesmas Rawajati",
+      "latitude": -6.26102,
+      "longitude": 106.8573,
+      "address": "Jl. Mampang Prapatan V No.3, RT.5/RW.3",
+      "district": "PANCORAN",
+      "village": "RAWA JATI",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/79",
+      "name": "Dekat Tpu Kampung Kandang",
+      "latitude": -6.31731,
+      "longitude": 106.809,
+      "address": "Jl. jatipadang Utara Dalam, RT.9/RW.2",
+      "district": "JAGAKARSA",
+      "village": "JAGAKARSA",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/80",
+      "name": "Sma 97 Brigif Rt. 012/06",
+      "latitude": -6.34209,
+      "longitude": 106.8007,
+      "address": "RT.1/RW.5",
+      "district": "JAGAKARSA",
+      "village": "CIGANJUR",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/81",
+      "name": "Masjid Jami Al Umariyah (Jl Madrasah)",
+      "latitude": -6.25944,
+      "longitude": 106.7716,
+      "address": "Jl. Jati Padang Raya No.50, RT.6/RW.9",
+      "district": "PESANGGRAHAN",
+      "village": "BINTARO",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/82",
+      "name": "Mts Al Jihadiah",
+      "latitude": -6.25929,
+      "longitude": 106.7717,
+      "address": "Jl. Benda Raya Gg. Masjid No.10, RT.11/RW.4",
+      "district": "PESANGGRAHAN",
+      "village": "BINTARO",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/83",
+      "name": "Gereja  Gpib Sejahtera",
+      "latitude": -6.23548,
+      "longitude": 106.7592,
+      "address": "Jalan NIS, Jl. Kenanga Terusan Jl. Ampera Raya No.1, RT.4/RW.3",
+      "district": "PESANGGRAHAN",
+      "village": "PETUKANGAN UTARA",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/84",
+      "name": "Menara Mulia Lantai 5",
+      "latitude": -6.22433,
+      "longitude": 106.8166,
+      "address": "Jl. Baung III No.12, RT.4/RW.2",
+      "district": "SETIABUDI",
+      "village": "KARET SEMANGGI",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/85",
+      "name": "Sd 04",
+      "latitude": -6.17442,
+      "longitude": 106.939,
+      "address": "Jl. Pengadegan Timur I, RT.7/RW.1",
+      "district": "CAKUNG",
+      "village": "CAKUNG BARAT",
+      "city": "JAKARTA TIMUR"
+    },
+    {
+      "id": "bpbd/86",
+      "name": "Masjid Istiqomah",
+      "latitude": -6.22168,
+      "longitude": 106.9076,
+      "address": "Jl. Pengadegan Timur 1 No. 9d RT.6/RW.1",
+      "district": "DUREN SAWIT",
+      "village": "KLENDER",
+      "city": "JAKARTA TIMUR"
+    },
+    {
+      "id": "bpbd/87",
+      "name": "Aula Kantor Kelurahan Bidara Cina",
+      "latitude": -6.23931,
+      "longitude": 106.8672,
+      "address": "Jl. Tanjung Lengkong No.1, RT.4/RW.6",
+      "district": "JATINEGARA",
+      "village": "BIDARA CINA",
+      "city": "JAKARTA TIMUR"
+    },
+    {
+      "id": "bpbd/88",
+      "name": "Sdn 03 Bidara Cina",
+      "latitude": -6.22835,
+      "longitude": 106.8653,
+      "address": "Jl. Cikoko No.32, RT.1/RW.1",
+      "district": "JATINEGARA",
+      "village": "BIDARA CINA",
+      "city": "JAKARTA TIMUR"
+    },
+    {
+      "id": "bpbd/89",
+      "name": "Posko Gor Otista",
+      "latitude": -6.23538,
+      "longitude": 106.8684,
+      "address": "Jl. Otto Iskandardinata, RT.13/RW.8",
+      "district": "JATINEGARA",
+      "village": "BIDARA CINA",
+      "city": "JAKARTA TIMUR"
+    },
+    {
+      "id": "bpbd/90",
+      "name": "Aula Kantor Kelurahan Kampung Melayu",
+      "latitude": -6.21441,
+      "longitude": 106.8598,
+      "address": "Kampung Melayu, Jl. Kb. Pala No.RT.1, RT.3/RW.5",
+      "district": "JATINEGARA",
+      "village": "KAMPUNG MELAYU",
+      "city": "JAKARTA TIMUR"
+    },
+    {
+      "id": "bpbd/91",
+      "name": "Smpn 26",
+      "latitude": -6.21509,
+      "longitude": 106.8599,
+      "address": "Jl. Kb. Pala I No.28, RT.3/RW.5.",
+      "district": "JATINEGARA",
+      "village": "KAMPUNG MELAYU",
+      "city": "JAKARTA TIMUR"
+    },
+    {
+      "id": "bpbd/92",
+      "name": "Aula Masjid Itthadul Ikhwan",
+      "latitude": -6.21614,
+      "longitude": 106.8577,
+      "address": "Jl. Kebon Pala 1 Tanah Rendah, Gg. XIV No.RT.8, RT.8, RT.7/RW.8.",
+      "district": "JATINEGARA",
+      "village": "KAMPUNG MELAYU",
+      "city": "JAKARTA TIMUR"
+    },
+    {
+      "id": "bpbd/93",
+      "name": "Sudin Kesehatan",
+      "latitude": -6.21393,
+      "longitude": 106.8622,
+      "address": "JL. MATRAMAN RAYA NO. 218",
+      "district": "JATINEGARA",
+      "village": "KAMPUNG MELAYU",
+      "city": "JAKARTA TIMUR"
+    },
+    {
+      "id": "bpbd/94",
+      "name": "Rusunawa Jatinegara Barat",
+      "latitude": -6.22253,
+      "longitude": 106.8655,
+      "address": "Jl. Jatinegara Bar. No.10, RT.10/RW.001.",
+      "district": "JATINEGARA",
+      "village": "KAMPUNG MELAYU",
+      "city": "JAKARTA TIMUR"
+    },
+    {
+      "id": "bpbd/95",
+      "name": "Musholla Al Muhajirin",
+      "latitude": -6.2788,
+      "longitude": 106.8495,
+      "address": "Jl. Pucung II No.31A, RT.11/RW.4.",
+      "district": "KRAMAT JATI",
+      "village": "BALE KAMBANG",
+      "city": "JAKARTA TIMUR"
+    },
+    {
+      "id": "bpbd/96",
+      "name": "Masjid Darussalam",
+      "latitude": -6.29152330802138,
+      "longitude": 106.853744973724,
+      "address": "Jl. Balai Rakyat No.12, RT.5/RW.5",
+      "district": "KRAMAT JATI",
+      "village": "BALE KAMBANG",
+      "city": "JAKARTA TIMUR"
+    },
+    {
+      "id": "bpbd/97",
+      "name": "Belakang Rs. Budi Asih",
+      "latitude": -6.25582,
+      "longitude": 106.863,
+      "address": "Jl. Dewi Sartika No.200, RT.1/RW.3",
+      "district": "KRAMAT JATI",
+      "village": "CAWANG",
+      "city": "JAKARTA TIMUR"
+    },
+    {
+      "id": "bpbd/98",
+      "name": "Universitas Binawan",
+      "latitude": -6.25783,
+      "longitude": 106.8631,
+      "address": "Jl. Dewi Sartika No.25-30",
+      "district": "KRAMAT JATI",
+      "village": "CAWANG",
+      "city": "JAKARTA TIMUR"
+    },
+    {
+      "id": "bpbd/99",
+      "name": "Musholla Al- Hikmah",
+      "latitude": -6.28237,
+      "longitude": 106.8735,
+      "address": "Jl. Dato Tonggara IV No.5, RT.5/RW.11",
+      "district": "KRAMAT JATI",
+      "village": "KRAMAT JATI",
+      "city": "JAKARTA TIMUR"
+    },
+    {
+      "id": "bpbd/100",
+      "name": "Masjid Al Amin",
+      "latitude": -6.27135,
+      "longitude": 106.8681,
+      "address": "Jl. Al Amin No.8, RT.2/RW.6.",
+      "district": "KRAMAT JATI",
+      "village": "KRAMAT JATI",
+      "city": "JAKARTA TIMUR"
+    },
+    {
+      "id": "bpbd/101",
+      "name": "Kantor Kecamatan Kramat Jati",
+      "latitude": -6.2849,
+      "longitude": 106.8716,
+      "address": "Jl. Raya Jakarta-Bogor No.KM.20, RT.14/RW.11.",
+      "district": "KRAMAT JATI",
+      "village": "KRAMAT JATI",
+      "city": "JAKARTA TIMUR"
+    },
+    {
+      "id": "bpbd/102",
+      "name": "Masjid Al Muqorobbin",
+      "latitude": -6.24043,
+      "longitude": 106.8903,
+      "address": "Jl. Al-Muqorrobin No.RT.005, RT.5/RW.",
+      "district": "MAKASAR",
+      "village": "CIPINANG MELAYU",
+      "city": "JAKARTA TIMUR"
+    },
+    {
+      "id": "bpbd/103",
+      "name": "Mesjid Kampus Borobudur",
+      "latitude": -6.24348,
+      "longitude": 106.8974,
+      "address": "Jl. Raya Kalimalang RT.9/RW.4",
+      "district": "MAKASAR",
+      "village": "CIPINANG MELAYU",
+      "city": "JAKARTA TIMUR"
+    },
+    {
+      "id": "bpbd/104",
+      "name": "Kantor Kelurahan Halim P",
+      "latitude": -6.26773,
+      "longitude": 106.8777,
+      "address": "Jl. Squadron No.1A, RT.10/RW.5.",
+      "district": "MAKASAR",
+      "village": "HALIM PERDANA KUSUMA",
+      "city": "JAKARTA TIMUR"
+    },
+    {
+      "id": "bpbd/105",
+      "name": "Yayasan Yatim Piatu Nurul Hikmah Halim Pk Rw.05",
+      "latitude": -6.26925,
+      "longitude": 106.8794,
+      "address": "Jl. Kp. Baru 1 No.5, RT.8/RW.5",
+      "district": "MAKASAR",
+      "village": "HALIM PERDANA KUSUMA",
+      "city": "JAKARTA TIMUR"
+    },
+    {
+      "id": "bpbd/106",
+      "name": "Musholah Al. Ikhwan",
+      "latitude": -6.27018,
+      "longitude": 106.8797,
+      "address": "Jl. Squadron No.7, RT.1/RW.5",
+      "district": "MAKASAR",
+      "village": "HALIM PERDANA KUSUMA",
+      "city": "JAKARTA TIMUR"
+    },
+    {
+      "id": "bpbd/107",
+      "name": "Masjid Darul Khoirot Rw.08",
+      "latitude": -6.25004,
+      "longitude": 106.8787,
+      "address": "Jl Darul Khairot RT.2/RW.8",
+      "district": "MAKASAR",
+      "village": "KEBON PALA",
+      "city": "JAKARTA TIMUR"
+    },
+    {
+      "id": "bpbd/108",
+      "name": "Gor Kelurahan Makasar",
+      "latitude": -6.27969,
+      "longitude": 106.8769,
+      "address": "Jl. Gelanggang Remaja No.43, RT.1/RW.5",
+      "district": "MAKASAR",
+      "village": "MAKASAR",
+      "city": "JAKARTA TIMUR"
+    },
+    {
+      "id": "bpbd/109",
+      "name": "Sdn 01 Kebon Manggis",
+      "latitude": -6.21093,
+      "longitude": 106.8579,
+      "address": "Jl. TM. Slamet Riyadi II No.7B, RT.7/RW.4.",
+      "district": "MATRAMAN",
+      "village": "KEBON MANGGIS",
+      "city": "JAKARTA TIMUR"
+    },
+    {
+      "id": "bpbd/110",
+      "name": "Masjid At Taqwa",
+      "latitude": -6.156269337827762,
+      "longitude": 106.69850016023801,
+      "address": "Jl. Taman Hijau No 2 RT 8 RW 4",
+      "district": "KALIDERES",
+      "village": "KALIDERES",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/111",
+      "name": "Aula Kelurahan",
+      "latitude": -6.109457084856255,
+      "longitude": 106.93888955489065,
+      "address": "Jl. Cilincing No.36, RT.4/RW.9\n",
+      "district": "CILINCING",
+      "village": "CILINCING",
+      "city": "JAKARTA UTARA\n"
+    },
+    {
+      "id": "bpbd/112",
+      "name": "Rusun Embrio",
+      "latitude": -6.135062449793977,
+      "longitude": 106.92823462967644,
+      "address": "Jl. Belibis V No.Kel, RT.15/RW.4\n",
+      "district": "CILINCING",
+      "village": "SEMPER BARAT",
+      "city": "JAKARTA UTARA"
+    },
+    {
+      "id": "bpbd/113",
+      "name": "Masjid Shirotul Mustaqiem",
+      "latitude": -6.139670842597868,
+      "longitude": 106.77812409075125,
+      "address": "Jl. Tlk. Permata 2 No.11, RT.3/RW.15\n",
+      "district": "PENJARINGAN",
+      "village": "PEJAGALAN",
+      "city": "JAKARTA UTARA"
+    },
+    {
+      "id": "bpbd/114",
+      "name": "Ar Rohmah",
+      "latitude": -6.159239918599333,
+      "longitude": 106.70282936860949,
+      "address": "Jl. Raya Kramat Semanan No.70, RT.7/RW.2\n",
+      "district": "KALIDERES",
+      "village": "SEMANAN",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/115",
+      "name": "Masjid Hasyim Asyhari",
+      "latitude": -6.15845726619448,
+      "longitude": 106.71527325183284,
+      "address": "Jl. Rusunawa Pesakih No.14, RT.3/RW.14\n",
+      "district": "KALIDERES",
+      "village": "SEMANAN",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/116",
+      "name": "Majlis Ta'Lim Miftahul",
+      "latitude": -6.138998589123678,
+      "longitude": 106.74740198018404,
+      "address": "Jalan Perkampungan Kapuk No.212, RT.9/RW.16,\n",
+      "district": "CENGKARENG",
+      "village": "KAPUK",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/117",
+      "name": "Gereja Siti Maryam",
+      "latitude": -6.16886802823876,
+      "longitude": 106.7596055829907,
+      "address": "Jl. Komp. Green Garden No.1, RT.1/RW.4",
+      "district": "KEBON JERUK",
+      "village": "KEDOYA UTARA",
+      "city": "JAKARTA BARAT"
+    },
+    {
+      "id": "bpbd/118",
+      "name": "Yayasan Yatim Rt 006/05",
+      "latitude": -6.27123646385246,
+      "longitude": 106.83161689384562,
+      "address": "Jl. Hj. Tutty Alawiyah Jl. Buncit Raya Kalibata Pulo Gg. IV, RT.2/RW.5\n",
+      "district": "PANCORAN",
+      "village": "KALIBATA",
+      "city": "JAKARTA SELATAN"
+    },
+    {
+      "id": "bpbd/119",
+      "name": "Gedung Pertanian",
+      "latitude": -6.286521666217193,
+      "longitude": 106.85044521137723,
+      "address": "RT.7/RW.5\n",
+      "district": "KRAMAT JATI",
+      "village": "BALEKAMBANG",
+      "city": "JAKARTA TIMUR"
+    },
+    {
+      "id": "bpbd/120",
+      "name": "Musholah Ar. Rahman",
+      "latitude": -6.269413852053668,
+      "longitude": 106.87946558369373,
+      "address": "Jl. Kp. Baru 1 Gg. Prokalino No.98, RT.8/RW.5\n",
+      "district": "MAKASAR",
+      "village": "HALIM PERDANA KUSUMA",
+      "city": "JAKARTA TIMUR"
+    }
+  ]
+}

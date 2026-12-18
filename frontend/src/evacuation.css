@@ -1,0 +1,19 @@
+.evacuation-planner { display: grid; gap: 13px; }
+.evacuation-panel { padding: 16px; min-width: 0; }
+.evacuation-panel h3 { font-size: 14px; margin-bottom: 12px; }
+.evacuation-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 16px 0; }
+.evacuation-controls label { display: grid; gap: 8px; font-size: 12px; min-width: 0; }
+.evacuation-controls select { width: 100%; min-width: 0; padding: 9px; border: 1px solid #d9e9fd; border-radius: 8px; background: #f4f8ff; color: #315477; font: inherit; }
+.evacuation-controls input { width: 100%; accent-color: #287df0; }
+.evacuation-caption { font-size: 11px; color: #6c809b; line-height: 1.6; margin: 10px 0; }
+.evacuation-graph { width: 100%; max-height: 370px; background: #f4f8ff; border-radius: 12px; }
+.evacuation-graph text { font: 10px system-ui, sans-serif; fill: #385875; }
+.evacuation-route { display: grid; gap: 7px; text-align: left; width: 100%; padding: 13px; margin: 10px 0; border: 1px solid #d9e9fd; border-radius: 10px; background: transparent; color: inherit; cursor: pointer; }
+.evacuation-route.is-selected { border-color: #287df0; background: #edf5ff; }
+.evacuation-route strong { font-size: 12px; }
+.evacuation-route span, .evacuation-route small, .evacuation-panel details { font-size: 11px; line-height: 1.6; }
+.evacuation-panel pre { overflow: auto; font-size: 11px; }
+.app-shell[data-theme="dark"] .evacuation-graph, .app-shell[data-theme="dark"] .evacuation-route.is-selected, .app-shell[data-theme="dark"] .evacuation-controls select { background: #203653; color: #dce8f8; }
+.app-shell[data-theme="dark"] .evacuation-graph text { fill: #c3d9f5; }
+.app-shell[data-theme="dark"] .evacuation-caption { color: #a8bad3; }
+@media(max-width: 360px) { .evacuation-controls { grid-template-columns: 1fr; } }

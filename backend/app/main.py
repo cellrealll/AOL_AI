@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
-from . import config, navigation, provider_auth, sources
+from . import config, evacuation, evacuation_locations, navigation, provider_auth, sources
 from .forecast import OutsideCoverage, build_forecast
 from .model_registry import ModelRegistry
 from .water_level import predict_water_level
@@ -167,6 +167,53 @@ def water_level(request: Request, body: WaterLevelRequest):
 @app.get("/api/navigation/demo")
 def navigation_demo():
     return navigation.demo_scenario()
+
+
+@app.get('/api/navigation/evacuate')
+def evacuation_destination(lat: Annotated[float, Query(ge=-90, le=90)],
+                           lon: Annotated[float, Query(ge=-180, le=180)],
+                           mode: Literal['walking', 'limited_mobility', 'driving'] = 'walking',
+                           party_size: Annotated[int, Query(ge=1, le=1000)] = 1,
+                           max_distance_m: Annotated[int | None, Query(ge=100, le=2000, description='Limited mobility only')] = None,
+                           radius: Annotated[int, Query(ge=500, le=20000, description='Deprecated; limits come from the travel mode')] = 3000,
+                           destination_id: Annotated[str | None, Query(pattern=r'^(bpbd|node|way|relation)/[0-9]+$')] = None,
+                           area_risk: Annotated[str | None, Query(pattern=r'^(Low|Moderate|High)$')] = None,
+                           location: Literal['indoors', 'outdoors'] | None = None,
+                           floor: Literal['ground', 'upper'] | None = None,
+                           immediate_danger: bool | None = None,
+                           building_unsafe: bool | None = None,
+                           official_evacuation: bool | None = None,
+                           official_shelter_in_place: bool | None = None):
+    _check_indonesia(lat, lon)
+    if max_distance_m is not None and mode != 'limited_mobility':
+        raise HTTPException(status_code=422, detail='max_distance_m can only be adjusted for limited mobility.')
+    situation = dict(location=location, floor=floor, immediate_danger=immediate_danger, building_unsafe=building_unsafe,
+                     official_evacuation=official_evacuation, official_shelter_in_place=official_shelter_in_place)
+    result = evacuation_locations.recommend(lat, lon, mode=mode, party_size=party_size, situation=situation,
+                                            destination_id=destination_id, max_distance_m=max_distance_m,
+                                            area_risk=area_risk)
+    if result is None:
+        raise HTTPException(status_code=404, detail='Destination is not available near your location.')
+    return JSONResponse(content=result, headers={'Cache-Control': 'no-store'})
+
+
+class EvacuationRouteRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+    demo: Literal[True] = True
+    scenario: Literal["normal", "road_closure", "all_blocked", "stale", "shelter_full", "early_flood", "far_shelter",
+                      "flooded_access", "unverified_highrise", "unavailable_before_arrival", "structural_hazard",
+                      "low_elevation", "shelter_flood_soon", "secondary_hazard"] = "normal"
+    risk_threshold: float = Field(0.70, gt=0, le=1, allow_inf_nan=False)
+    buffer_min: float = Field(5, ge=0, le=60, allow_inf_nan=False)
+    mode: Literal["walking", "limited_mobility", "driving"] = "walking"
+
+
+@app.post("/api/evacuation/routes")
+def evacuation_routes(body: EvacuationRouteRequest):
+    return JSONResponse(
+        content=evacuation.demo_routes(body.scenario, body.risk_threshold, body.buffer_min, body.mode),
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @app.get("/api/shelters/nearby")

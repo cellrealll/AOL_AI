@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import math
+import time
 from pathlib import Path
 
 import requests
@@ -71,6 +72,91 @@ def nearby_places(lat: float, lon: float, radius: int = 5000) -> dict:
     return sources.cache.get_or_set(("nearby-places", lat, lon, radius), config.LIVE_TTL_S, lookup)
 
 
+# Map candidates for places without published shelter data. These are NOT
+# shelters: every one is an unverified potential refuge until an authority
+# confirms it. Hospitals (not to be used without authorisation) and political
+# party offices are deliberately excluded.
+CANDIDATE_CATEGORIES = {
+    ("emergency", "assembly_point"): "assembly_point", ("emergency", "shelter"): "emergency_shelter",
+    ("amenity", "community_centre"): "community_centre", ("amenity", "townhall"): "government",
+    ("office", "government"): "government", ("building", "government"): "government",
+    ("building", "civic"): "government", ("leisure", "sports_centre"): "sports_centre",
+    ("amenity", "school"): "school", ("amenity", "college"): "school", ("amenity", "university"): "school",
+    ("amenity", "place_of_worship"): "place_of_worship",
+}
+
+
+CANDIDATE_SEARCH_RADIUS_M = 3000   # fetched once per area, filtered per travel mode
+
+
+def _candidate_query(lat: float, lon: float) -> list[dict]:
+    around = f"(around:{CANDIDATE_SEARCH_RADIUS_M},{lat},{lon})"
+    # Exact tag filters only: regex filters made public Overpass time out.
+    selectors = "".join(f'{"way" if key == "building" else "nw"}["{key}"="{value}"]{around};'
+                        for key, value in CANDIDATE_CATEGORIES)
+    query = f"[out:json][timeout:60];({selectors});out center tags qt;"
+    for url in dict.fromkeys(config.OVERPASS_MIRRORS):
+        try:
+            response = requests.post(url, data={"data": query}, timeout=(5, 45),
+                headers={"User-Agent": config.HTTP_USER_AGENT, "Accept": "application/json"})
+            response.raise_for_status()
+            body = response.json()
+            if isinstance(body, dict) and isinstance(body.get("elements"), list) and not body.get("remark"):
+                return body["elements"]
+        except (requests.RequestException, ValueError):
+            continue
+    raise sources.UpstreamError("Map search for nearby places is temporarily unavailable.")
+
+
+def _candidates_around(lat: float, lon: float) -> list[dict]:
+    """All map candidates within 3 km of a ~110 m cell, cached in memory and on disk."""
+    cell = (round(lat, 3), round(lon, 3))
+    path = config.CACHE_DIR / "map_candidates" / f"{cell[0]:.3f}_{cell[1]:.3f}.json"
+
+    def lookup():
+        try:
+            saved = json.loads(path.read_text(encoding="utf-8"))
+            if time.time() - saved["fetched_at"] < config.MAP_CANDIDATE_TTL_S:
+                return saved["elements"]
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+        elements = _candidate_query(*cell)
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({"fetched_at": time.time(), "elements": elements}), encoding="utf-8")
+        except OSError:
+            pass
+        return elements
+
+    return sources.cache.get_or_set(("candidate-places", cell), config.MAP_CANDIDATE_TTL_S, lookup)
+
+
+def candidate_places(lat: float, lon: float, radius: int) -> list[dict]:
+    """OpenStreetMap places that might serve as refuges, nearest first (unverified)."""
+    places = {}
+    for element in _candidates_around(lat, lon):
+        tags = element.get("tags", {})
+        if tags.get("access") in {"private", "no"}:
+            continue
+        category = next((value for (key, match), value in CANDIDATE_CATEGORIES.items() if tags.get(key) == match), None)
+        point = element.get("center") or element
+        y, x = point.get("lat"), point.get("lon")
+        if category is None or y is None or x is None:
+            continue
+        distance = distance_m(lat, lon, y, x)
+        if distance > radius:
+            continue
+        osm_id = f"{element['type']}/{element['id']}"
+        places[osm_id] = {"id": osm_id, "name": tags.get("name") or tags.get("name:id") or "",
+            "category": category, "latitude": y, "longitude": x,
+            "distance_m": round(distance), "distance_type": "straight_line",
+            "address": ", ".join(str(tags[k]) for k in ("addr:street", "addr:city") if tags.get(k)),
+            "kind": "Map candidate, not a designated shelter", "official_listing": False,
+            "verified": False, "source": "OpenStreetMap",
+            "source_url": f"https://www.openstreetmap.org/{osm_id}"}
+    return sorted(places.values(), key=lambda p: (p["distance_m"], p["id"]))
+
+
 def road_route(lat: float, lon: float, shelter_id: str, radius: int = 5000) -> dict | None:
     place = next((p for p in nearby_places(lat, lon, radius)["places"] if p["id"] == shelter_id), None)
     if place is None:
@@ -82,28 +168,59 @@ def road_route(lat: float, lon: float, shelter_id: str, radius: int = 5000) -> d
     return sources.cache.get_or_set(("road-route", lat, lon, shelter_id, radius), config.LIVE_TTL_S, lookup)
 
 
-def road_route_between(lat: float, lon: float, dest_lat: float, dest_lon: float, destination_name: str) -> dict | None:
+UNDERPASS_WORDS = ("underpass", "terowongan", "lintas bawah")
+
+
+def road_route_between(lat: float, lon: float, dest_lat: float, dest_lon: float, destination_name: str, *, fetch_json=None) -> dict | None:
     """Build turn-by-turn driving directions between two known coordinates."""
+    routes = road_routes_between(lat, lon, dest_lat, dest_lon, destination_name, fetch_json=fetch_json, alternatives=False)
+    return routes[0] if routes else None
+
+
+def osrm_base(mode: str = "driving") -> str:
+    return config.OSRM_URL if mode == "driving" else config.OSRM_FOOT_URL
+
+
+def road_routes_between(lat: float, lon: float, dest_lat: float, dest_lon: float, destination_name, *,
+                        fetch_json=None, alternatives: bool = True, mode: str = "driving") -> list[dict]:
+    """Road routes between two coordinates; OSRM alternatives when requested.
+    mode 'walking' / 'limited_mobility' uses the foot network."""
     coordinates = f"{lon},{lat};{dest_lon},{dest_lat}"
-    payload = sources._get_json(f"{config.OSRM_URL}/route/v1/driving/{coordinates}",
-        {"geometries": "geojson", "overview": "full", "steps": "true", "radiuses": "1000;1000"})
+    params = {"geometries": "geojson", "overview": "full", "steps": "true", "radiuses": "1000;1000"}
+    if alternatives:
+        params["alternatives"] = "3"
+    payload = (fetch_json or sources._get_json)(f"{osrm_base(mode)}/route/v1/driving/{coordinates}", params)
     if payload.get("code") != "Ok" or not payload.get("routes"):
-        return None
-    route = payload["routes"][0]
+        return []
+    network = "driving" if mode == "driving" else "walking"
+    destination = destination_name if isinstance(destination_name, dict) else {
+        "name": destination_name, "latitude": dest_lat, "longitude": dest_lon}
+    return [_parse_route(route, lat, lon, destination, network) for route in payload["routes"]]
+
+
+def _parse_route(route: dict, lat: float, lon: float, destination: dict, network: str = "driving") -> dict:
     steps = []
+    tunnels = 0
     for leg in route.get("legs", []):
         for step in leg.get("steps", []):
             maneuver = step.get("maneuver", {})
             action = maneuver.get("type", "continue").replace("_", " ")
             modifier = maneuver.get("modifier", "")
             instruction = " ".join(part for part in (action.capitalize(), modifier, f"onto {step['name']}" if step.get("name") else "") if part)
+            # Underpasses and tunnels are among the first places to flood.
+            name = (step.get("name") or "").lower()
+            classes = {c for i in step.get("intersections", []) for c in i.get("classes", [])}
+            if "tunnel" in classes or any(word in name for word in UNDERPASS_WORDS):
+                tunnels += 1
             steps.append({"instruction": instruction, "distance_m": round(step.get("distance", 0)),
-                "duration_s": round(step.get("duration", 0))})
-    destination = destination_name if isinstance(destination_name, dict) else {
-        "name": destination_name, "latitude": dest_lat, "longitude": dest_lon}
+                "duration_s": round(step.get("duration", 0)),
+                "maneuver_type": maneuver.get("type"), "modifier": modifier,
+                "road_name": step.get("name", ""),
+                "geometry": (step.get("geometry") or {}).get("coordinates", [])})
     return {"destination": destination, "origin": {"latitude": lat, "longitude": lon},
+        "tunnel_segments": tunnels,
         "geometry": route["geometry"], "distance_m": round(route["distance"]),
-        "duration_s": round(route["duration"]), "mode": "driving", "steps": steps,
+        "duration_s": round(route["duration"]), "mode": network, "steps": steps,
         "source": "OSRM / OpenStreetMap", "flood_aware": False,
         "notice": "Road route only; flooding and live closures are not included. Confirm conditions before travelling."}
 

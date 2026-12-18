@@ -122,3 +122,17 @@ def test_both_nearby_providers_unavailable_returns_503(client, monkeypatch):
     response = client.get("/api/shelters/nearby", params={"lat": -6.2264, "lon": 106.8584})
     assert response.status_code == 503
     assert "temporarily unavailable" in response.json()["detail"]
+
+
+def test_alternatives_and_underpasses_are_reported():
+    def osrm(url, params):
+        assert params["alternatives"] == "3"
+        step = lambda name, classes=(): {"name": name, "distance": 100, "duration": 20,
+            "maneuver": {"type": "continue"}, "intersections": [{"classes": list(classes)}]}
+        route = lambda steps: {"distance": 500, "duration": 100, "geometry": {"type": "LineString", "coordinates": []},
+                               "legs": [{"steps": steps}]}
+        return {"code": "Ok", "routes": [route([step("Underpass Kartini")]), route([step("Jalan A", ["tunnel"])]),
+                                         route([step("Jalan B")])]}
+
+    routes = navigation.road_routes_between(-6.2, 106.8, -6.21, 106.81, "Shelter", fetch_json=osrm)
+    assert [r["tunnel_segments"] for r in routes] == [1, 1, 0]
