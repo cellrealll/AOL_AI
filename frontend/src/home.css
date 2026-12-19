@@ -105,8 +105,8 @@
 .app-shell[data-theme="dark"] .forecast-risk-card>strong[data-risk="high"]{background:#68343d;border-color:#dc7a84;color:#ffd5d8}
 .app-shell[data-theme="dark"] .forecast-summary{border-top-color:#2a3d5a}
 .app-shell[data-theme="dark"] .forecast-summary>div{background:#1d3350;border:1px solid #314968;box-shadow:0 5px 16px #02081235}
-.app-shell[data-theme="dark"] .forecast-summary>div:first-child{background:linear-gradient(145deg,#263552,#1d3350);border-top:2px solid #df9c96}
-.app-shell[data-theme="dark"] .forecast-summary>div:nth-child(2){background:linear-gradient(145deg,#20384f,#1d3350);border-top:2px solid #72bd91}
+.app-shell[data-theme="dark"] .forecast-summary>div:first-child{background:linear-gradient(145deg,#263552,#1d3350);border-top:2px solid #314968}
+.app-shell[data-theme="dark"] .forecast-summary>div:nth-child(2){background:linear-gradient(145deg,#263552,#1d3350);border-top:2px solid #314968}
 .app-shell[data-theme="dark"] .forecast-summary>div>span{color:#a8bad3}
 .app-shell[data-theme="dark"] .forecast-summary strong{color:#edf4ff}
 .app-shell[data-theme="dark"] .forecast-summary small{color:#9fb3cd}
