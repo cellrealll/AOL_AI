@@ -1,6 +1,6 @@
-.forecast-detail-grid .discharge-chart { height: 215px; margin-top: 36px; padding-top: 10px; }
+.forecast-detail-grid .discharge-chart { height: 215px; margin-top: 36px; padding-top: 10px; gap: 6px; }
 .discharge-chart .chart-plot { min-width: 0; background: none; }
-.discharge-chart .chart-scale { padding-bottom: 44px; }
+.discharge-chart .chart-scale { min-width: 26px; padding-bottom: 44px; font-size: 8.5px; }
 .discharge-canvas { position: relative; height: calc(100% - 44px); background: repeating-linear-gradient(to bottom,#edf2f9 0,#edf2f9 1px,transparent 1px,transparent 36px); }
 .discharge-canvas>svg { display: block; height: 100%; width: 100%; cursor: crosshair; touch-action: pan-y; border-radius: 3px; }
 .discharge-canvas>svg:focus-visible { outline: 2px solid #4f8fff; outline-offset: 5px; }
@@ -8,7 +8,7 @@
 .discharge-tooltip strong { font-size: 10px; font-weight: 650; }
 .discharge-tooltip span { font-size: 8px; opacity: .9; }
 .discharge-chart .chart-times { display: block; position: relative; height: 44px; padding: 0; }
-.discharge-chart .chart-times>button { position: absolute; top: 7px; display: flex; align-items: center; justify-content: center; height: 30px; width: 38px; min-width: 0; padding: 0 1px; border: 0; border-radius: 8px; background: none; color: #8196b2; font-size: 9px; line-height: 1; letter-spacing: 0; }
+.discharge-chart .chart-times>button { position: absolute; top: 7px; display: flex; align-items: center; justify-content: center; height: 30px; width: 36px; min-width: 0; padding: 0 1px; border: 0; border-radius: 8px; background: none; color: #8196b2; font-size: 9px; line-height: 1; letter-spacing: 0; }
 .discharge-chart .chart-times>button:first-child { font-size: 8px; }
 .discharge-chart .chart-times>button:hover { color: #4286ed; background: #eff5ff; }
 .discharge-chart .chart-times>button[aria-pressed="true"] { color: #3d80e1; font-weight: 750; background: #eaf2ff; }
