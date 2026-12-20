@@ -40,7 +40,10 @@ OSRM_FOOT_URL = os.environ.get("AIR_OSRM_FOOT_URL", "https://routing.openstreetm
 # When a feed is absent, that evidence is "unavailable" and is never assumed safe.
 SHELTER_STATUS_FILE = Path(os.environ.get("AIR_SHELTER_STATUS_FILE", BACKEND_DIR / "data" / "shelter_status.json"))
 ROAD_CONDITIONS_FILE = Path(os.environ.get("AIR_ROAD_CONDITIONS_FILE", BACKEND_DIR / "data" / "road_conditions.json"))
-EVACUATION_ROUTE_TTL_S = 5 * 60   # recommendations expire; the app recalculates
+EVACUATION_ROUTE_TTL_S = 5 * 60
+# Two SIMULATED verified shelters near the user, for demos (backend/app/demo_shelters.py).
+# On by default for the prototype; set AIR_DEMO_SHELTERS=0 to turn them off.
+DEMO_SHELTERS = os.environ.get("AIR_DEMO_SHELTERS", "1").strip().lower() not in ("0", "false", "no", "off")   # recommendations expire; the app recalculates
 
 # Indonesia bounding box (with margin), used to validate coordinates.
 INDONESIA_BOUNDS = {"lat_min": -11.5, "lat_max": 6.5, "lon_min": 94.0, "lon_max": 141.5}

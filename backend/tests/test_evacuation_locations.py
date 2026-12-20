@@ -63,6 +63,7 @@ def isolated(monkeypatch, tmp_path):
     monkeypatch.setattr(config, 'SHELTER_STATUS_FILE', tmp_path / 'shelter_status.json')
     monkeypatch.setattr(config, 'ROAD_CONDITIONS_FILE', tmp_path / 'road_conditions.json')
     monkeypatch.setattr(locations, 'elevations', lambda points: {})
+    monkeypatch.setattr(config, 'DEMO_SHELTERS', False)
     yield
     sources.cache.clear()
 
@@ -320,3 +321,25 @@ def test_dense_published_area_does_not_query_the_map(monkeypatch):
         raise AssertionError('map search should not run where published sites are plentiful')
     monkeypatch.setattr(locations.navigation, 'candidate_places', fail)
     assert len(locations.nearby(-6.211314, 106.813643, 1000)['places']) >= 3
+
+
+def test_demo_shelters_are_simulated_verified_and_routable(world, monkeypatch):
+    """Demo mode adds two clearly labelled dummy shelters that pass the full verified pipeline,
+    without real feeds, while the real feed status is still reported as unavailable."""
+    from app import demo_shelters
+    monkeypatch.setattr(config, 'DEMO_SHELTERS', True)
+    demo = demo_shelters.places(*ORIGIN, navigation.distance_m)
+    for p in demo:
+        world.table[p['id']] = (p['distance_m'] * 1.3, p['distance_m'] * 1.3 / 1.4)
+        world.routes[p['id']] = [route(p, (ORIGIN[0], p['longitude']), metres=(p['distance_m'] * .7,) * 2)]
+    real = world.add(place(1, 106.803), 400, 300)   # published, no live status: stays unverified
+    result = locations.recommend(*ORIGIN)
+    assert result['status'] == 'ROUTE_FOUND' and result['demo_shelters'] is True
+    assert {r['destination']['id'] for r in result['routes']} == {'demo/1', 'demo/2'}
+    assert all(r['verified'] and '(Demo)' in r['destination']['name'] for r in result['routes'])
+    by_id = {p['id']: p for p in result['places']}
+    assert by_id['demo/1']['verified'] and by_id['demo/2']['verified']
+    assert by_id[real['id']]['verified'] is False
+    assert result['data_status']['shelter_status'] == 'unavailable'
+    picked = locations.recommend(*ORIGIN, destination_id='demo/2')
+    assert picked['status'] == 'ROUTE_FOUND' and picked['route']['destination']['id'] == 'demo/2'

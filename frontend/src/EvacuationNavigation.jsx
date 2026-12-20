@@ -1,9 +1,21 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import L from 'leaflet';
 import { ArrowLeft, ArrowRight, ArrowUp, ChevronDown, ChevronRight, Clock3, Compass, ExternalLink, MapPin, Navigation, Phone, RefreshCw, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { fetchEvacuationDestination } from './api.js';
 import 'leaflet/dist/leaflet.css';
 import './evacuation-navigation.css';
+
+// Opens turn-by-turn navigation in Google Maps (app on phones, website elsewhere).
+const googleMapsUrl = (origin, destination, mode) => {
+  const params = new URLSearchParams({
+    api: '1',
+    origin: `${origin.latitude},${origin.longitude}`,
+    destination: `${destination.latitude},${destination.longitude}`,
+    travelmode: mode === 'driving' ? 'driving' : 'walking',
+    dir_action: 'navigate',
+  });
+  return `https://www.google.com/maps/dir/?${params}`;
+};
 
 const distance = meters => meters < 1000 ? `${Math.round(meters)} m` : `${(meters / 1000).toFixed(1)} km`;
 
@@ -115,7 +127,7 @@ const CLASS_LABEL = {
   INELIGIBLE: ['Tidak memenuhi syarat', 'Not eligible'],
 };
 const PLACE_TYPE = {
-  bpbd_listing: ['BPBD Jakarta', 'BPBD Jakarta'], assembly_point: ['Titik kumpul', 'Assembly point'], emergency_shelter: ['Shelter (peta)', 'Shelter (map)'],
+  demo_shelter: ['Shelter simulasi (demo)', 'Simulated shelter (demo)'], bpbd_listing: ['BPBD Jakarta', 'BPBD Jakarta'], assembly_point: ['Titik kumpul', 'Assembly point'], emergency_shelter: ['Shelter (peta)', 'Shelter (map)'],
   school: ['Sekolah/kampus', 'School/campus'], place_of_worship: ['Tempat ibadah', 'Place of worship'], community_centre: ['Balai warga', 'Community hall'],
   government: ['Kantor pemerintah', 'Government office'], sports_centre: ['Gedung olahraga', 'Sports centre'],
 };
@@ -124,6 +136,7 @@ const CATEGORY = { joint: ['Terbaik (rute + shelter)', 'Best overall'], fastest:
 export default function EvacuationNavigation({ coordinates, placeName, onLocate, locating, locationError, isIndonesian = false, floodRisk }) {
   const t = (id, en) => isIndonesian ? id : en;
   const pick = pair => pair ? t(pair[0], pair[1]) : '';
+  const panelId = useId();
   const [destination, setDestination] = useState('');
   const [reload, setReload] = useState(0);
   const [state, setState] = useState({ key: '', data: null, error: '' });
@@ -131,7 +144,7 @@ export default function EvacuationNavigation({ coordinates, placeName, onLocate,
   const [directions, setDirections] = useState(false);
   const [routeIndex, setRouteIndex] = useState(0);
   const [now, setNow] = useState(() => Date.now());
-  const [options, setOptions] = useState({ mode: 'walking', party_size: 1, max_distance_m: '', location: '', floor: '', immediate_danger: '', building_unsafe: '', official_evacuation: '', official_shelter_in_place: '' });
+  const [options] = useState({ mode: 'walking', party_size: 1, max_distance_m: '', location: '', floor: '', immediate_danger: '', building_unsafe: '', official_evacuation: '', official_shelter_in_place: '' });
   const lat = coordinates?.latitude;
   const lon = coordinates?.longitude;
   const request = { ...options, max_distance_m: options.mode === 'limited_mobility' ? options.max_distance_m : '', area_risk: floodRisk || '' };
@@ -165,7 +178,6 @@ export default function EvacuationNavigation({ coordinates, placeName, onLocate,
   useEffect(() => { if (expired) setReload(value => value + 1); }, [expired]);
 
   const select = id => { setDestination(id); setAlternatives(false); setDirections(false); };
-  const update = (name, value) => { setOptions(current => ({ ...current, [name]: value })); setDestination(''); setDirections(false); };
   const modeLabel = pick(MODES[route?.mode || options.mode]);
   const reasons = data?.explanation || [];
   const emergency = status === 'EMERGENCY_ASSISTANCE';
@@ -178,7 +190,6 @@ export default function EvacuationNavigation({ coordinates, placeName, onLocate,
   const placeType = place => pick(PLACE_TYPE[place.category] || (place.official_listing ? PLACE_TYPE.bpbd_listing : PLACE_TYPE.assembly_point));
   const placeLabel = place => place.name || placeType(place);
   const choosable = place => place.classification !== 'INELIGIBLE' && place.within_limits !== false;
-  const yesNo = (name, id, en) => <label><input type="checkbox" checked={options[name] === true} onChange={event => update(name, event.target.checked ? true : '')}/>{t(id, en)}</label>;
 
   return <div className="evacuation-screen">
     <div className="evac-heading"><div><span className="evac-eyebrow">{t('SATU LANGKAH LEBIH SIAP', 'A LITTLE MORE PREPARED')}</span><h2>{t('Temukan tempat berlindung.', 'Find your way to shelter.')}</h2><p><MapPin size={13}/>{placeName}</p></div><button type="button" className="evac-refresh" aria-label={t('Cari ulang tujuan', 'Refresh destinations')} disabled={loading || !coordinates} onClick={() => { setDestination(''); setReload(value => value + 1); }}><RefreshCw size={18} className={loading ? 'evac-spin' : ''}/></button></div>
@@ -196,8 +207,28 @@ export default function EvacuationNavigation({ coordinates, placeName, onLocate,
         <p className="evac-address">{selectedPlace.address || selectedPlace.village || t('Lihat lokasi pada peta', 'See location on map')}</p>
         <div className="evac-trip-stats"><span><Clock3 size={17}/><strong>{Math.max(1, Math.round(route.duration_s / 60))}</strong> {t('menit', 'min')}</span><i/><span><strong>{distance(route.distance_m)}</strong></span><small>{t('dari lokasimu', 'from your location')}</small></div>
         <p className="evac-condition"><TriangleAlert size={15}/>{route.verified ? t('Status shelter dan jalan terverifikasi saat ini, tetapi bisa berubah. Rute dihitung ulang otomatis; ikuti arahan petugas.', 'Shelter and road status are verified for now but can change. The route updates automatically; follow officials.') : t('Bukan rekomendasi: status buka, kapasitas, keamanan gedung, dan akses bebas banjir belum dikonfirmasi.', 'Not a recommendation: opening, capacity, building safety and flood-free access are not confirmed.')}</p>
-        <button type="button" className="evac-primary" aria-expanded={directions} onClick={() => setDirections(value => !value)}><Navigation size={18}/>{directions ? t('Tutup petunjuk', 'Hide directions') : t('Lihat petunjuk', 'Show directions')}<ChevronRight size={18}/></button>
-        <button type="button" className="evac-change" aria-expanded={alternatives} onClick={() => setAlternatives(value => !value)}>{routes.length > 1 ? t('Pilihan rute & tujuan lain', 'Route options & other places') : t('Cari tujuan lain', 'Choose another destination')}<ChevronDown size={15}/></button>
+        <a className="evac-primary" href={googleMapsUrl(coordinates, selectedPlace, route.mode || options.mode)} target="_blank" rel="noreferrer"><Navigation size={18}/>{t('Mulai navigasi di Google Maps', 'Start in Google Maps')}<ExternalLink size={16}/></a>
+        <p className="evac-gmaps-note">{t('Google Maps bisa memilih jalan yang berbeda dari rute di atas. Tetap hindari genangan dan jalan yang ditutup.', 'Google Maps may pick different roads from the route above. Still avoid floodwater and closed roads.')}</p>
+        <div className="evac-route-actions">
+          <button id={`${panelId}-directions-toggle`} type="button" className="evac-action-row" aria-expanded={directions} aria-controls={`${panelId}-directions`} onClick={() => { setDirections(value => !value); setAlternatives(false); }}>
+            <span className="evac-action-icon"><Navigation size={19}/></span>
+            <span className="evac-action-copy"><strong>{t('Petunjuk perjalanan', 'Directions')}</strong><small>{t('Ikuti rute langkah demi langkah', 'Follow the route step by step')}</small></span>
+            <ChevronDown className="evac-action-chevron" size={18}/>
+          </button>
+          <div id={`${panelId}-directions`} role="region" aria-labelledby={`${panelId}-directions-toggle`} hidden={!directions}>
+            {directions && route && <section className="evac-directions evac-inline-panel"><h3>{t('Petunjuk perjalanan', 'Your directions')}</h3><p>{t(`Rute ${modeLabel.toLowerCase()}. Hindari genangan dan patuhi penutupan jalan.`, `${modeLabel} route. Avoid floodwater and obey road closures.`)}</p>{!route.steps?.length && <p>{t('Petunjuk rinci belum tersedia. Buka Google Maps untuk navigasi.', 'Detailed steps are unavailable. Open Google Maps to navigate.')}</p>}<ol>{(route.steps || []).map((step, index) => <li key={index}><span className="evac-turn-icon">{step.modifier?.includes('left') ? <ArrowLeft size={18}/> : step.modifier?.includes('right') ? <ArrowRight size={18}/> : <ArrowUp size={18}/>}</span><span>{instruction(step, isIndonesian)}<small>{distance(step.distance_m)}</small></span></li>)}</ol></section>}
+          </div>
+          <button id={`${panelId}-places-toggle`} type="button" className="evac-action-row evac-action-places" aria-expanded={alternatives} aria-controls={`${panelId}-places`} onClick={() => { setAlternatives(value => !value); setDirections(false); }}>
+            <span className="evac-action-icon"><MapPin size={19}/></span>
+            <span className="evac-action-copy"><strong>{routes.length > 1 ? t('Rute & tujuan lain', 'Other routes & places') : t('Tujuan lain', 'Other destinations')}</strong><small>{t('Bandingkan pilihan di sekitarmu', 'Compare nearby options')}</small></span>
+            <ChevronDown className="evac-action-chevron" size={18}/>
+          </button>
+          <div id={`${panelId}-places`} className="evac-alternative-panels" role="region" aria-labelledby={`${panelId}-places-toggle`} hidden={!alternatives}>
+            {alternatives && routes.length > 1 && <section className="evac-alternatives"><h3>{t('Pilihan rute', 'Route options')}</h3><p>{t('Semua rute memenuhi batas jarak, waktu, dan waktu kedatangan banjir.', 'Every option meets the distance, time and flood-arrival limits.')}</p>{routes.map((item, index) => <button type="button" key={index} onClick={() => { setRouteIndex(index); setAlternatives(false); }} aria-pressed={route === item}><span className="evac-place-icon"><Navigation size={19}/></span><span><strong>{item.categories.filter(c => CATEGORY[c]).map(c => pick(CATEGORY[c])).join(' · ') || t('Alternatif', 'Alternative')} → {item.destination.name}</strong><small>{Math.max(1, Math.round(item.duration_s / 60))} {t('menit', 'min')} · {distance(item.distance_m)} · {t('risiko maks.', 'max risk')} {Math.round(item.max_segment_or_shelter_risk * 100)}% · {t('skor shelter', 'shelter score')} {Math.round(item.shelter_score)}</small></span><ChevronRight size={17}/></button>)}</section>}
+            {alternatives && places.length > 0 && <section className="evac-alternatives"><h3>{t('Tempat di sekitarmu', 'Places near you')}</h3><p>{t('Hanya tempat terverifikasi yang direkomendasikan. Tempat lain bisa kamu pilih sendiri; kondisinya belum dikonfirmasi.', 'Only verified places are recommended. You can choose others yourself; their conditions are not confirmed.')}</p>{places.map(place => <button type="button" key={place.id} disabled={!choosable(place)} onClick={() => select(place.id)} aria-pressed={route?.destination.id === place.id}><span className="evac-place-icon"><MapPin size={19}/></span><span><strong>{placeLabel(place)}</strong><small>{placeType(place)} · {placeNote(place)}</small></span><ChevronRight size={17}/></button>)}</section>}
+            {alternatives && routes.length <= 1 && !places.length && <p className="evac-options-empty">{t('Belum ada tujuan lain. Coba perbarui pencarian dengan tombol di atas peta.', 'No other destinations yet. Try refreshing the search above the map.')}</p>}
+          </div>
+        </div>
       </> : <>
         <h3>{t('Tidak ada shelter evakuasi yang memenuhi syarat', 'No eligible evacuation shelter found')}</h3>
         <p className="evac-secondary">{t(`Dalam batas ${distance(data?.limits?.max_distance_m || 0)} / ${data?.limits?.max_trip_min} menit (${modeLabel.toLowerCase()}), tidak ada tempat dan rute yang lolos pemeriksaan keamanan:`, `Within ${distance(data?.limits?.max_distance_m || 0)} / ${data?.limits?.max_trip_min} min (${modeLabel.toLowerCase()}), no place and route passed the safety checks:`)}</p>
@@ -208,22 +239,6 @@ export default function EvacuationNavigation({ coordinates, placeName, onLocate,
       </>}
       {locationError && <p className="evac-condition" role="alert">{locationError}</p>}
     </section>
-    {coordinates && <details className="evac-about evac-situation"><summary>{t(`Situasimu · ${pick(MODES[options.mode])}`, `Your situation · ${pick(MODES[options.mode])}`)}</summary>
-      <label>{t('Cara bepergian', 'Travel mode')}<select value={options.mode} onChange={event => update('mode', event.target.value)}>{Object.entries(MODES).map(([value, pair]) => <option key={value} value={value}>{pick(pair)}</option>)}</select></label>
-      {options.mode === 'limited_mobility' && <label>{t('Jarak maksimum', 'Maximum distance')}: {distance(Number(options.max_distance_m) || 500)}<input type="range" min="100" max="2000" step="100" value={Number(options.max_distance_m) || 500} onChange={event => update('max_distance_m', event.target.value)}/></label>}
-      <label>{t('Jumlah orang', 'People in your group')}<input type="number" min="1" max="1000" value={options.party_size} onChange={event => update('party_size', Math.min(1000, Math.max(1, Number(event.target.value) || 1)))}/></label>
-      <label>{t('Posisimu', 'Where are you')}<select value={options.location} onChange={event => update('location', event.target.value)}><option value="">{t('Tidak disebut', 'Not specified')}</option><option value="indoors">{t('Di dalam gedung', 'Indoors')}</option><option value="outdoors">{t('Di luar ruangan', 'Outdoors')}</option></select></label>
-      <label>{t('Lantai', 'Floor')}<select value={options.floor} onChange={event => update('floor', event.target.value)}><option value="">{t('Tidak disebut', 'Not specified')}</option><option value="ground">{t('Lantai dasar', 'Ground floor')}</option><option value="upper">{t('Lantai atas', 'Upper floor')}</option></select></label>
-      {yesNo('immediate_danger', 'Saya dalam bahaya langsung', 'I am in immediate danger')}
-      {yesNo('building_unsafe', 'Gedung saya rusak / tidak aman', 'My building is damaged or unsafe')}
-      {yesNo('official_evacuation', 'Ada perintah evakuasi resmi', 'Officials ordered evacuation')}
-      {yesNo('official_shelter_in_place', 'Ada instruksi resmi untuk bertahan', 'Officials said to shelter in place')}
-      {options.floor === 'upper' && <p>{t('Lantai atas belum tentu aman: perhatikan kondisi gedung, listrik, dan akses keluar.', 'An upper floor is not automatically safe: consider the building, power and ways out.')}</p>}
-      <p>{t('Batas jarak dan waktu adalah nilai awal prototipe, bukan standar keselamatan resmi.', 'Distance and time limits are prototype defaults, not official safety standards.')}</p>
-    </details>}
-    {directions && route && <section className="evac-directions"><h3>{t('Petunjuk perjalanan', 'Your directions')}</h3><p>{t(`Rute ${modeLabel.toLowerCase()}. Hindari genangan dan patuhi penutupan jalan.`, `${modeLabel} route. Avoid floodwater and obey road closures.`)}</p><ol>{route.steps.map((step, index) => <li key={index}><span className="evac-turn-icon">{step.modifier?.includes('left') ? <ArrowLeft size={18}/> : step.modifier?.includes('right') ? <ArrowRight size={18}/> : <ArrowUp size={18}/>}</span><span>{instruction(step, isIndonesian)}<small>{distance(step.distance_m)}</small></span></li>)}</ol></section>}
-    {alternatives && routes.length > 1 && <section className="evac-alternatives"><h3>{t('Pilihan rute', 'Route options')}</h3><p>{t('Semua rute memenuhi batas jarak, waktu, dan waktu kedatangan banjir.', 'Every option meets the distance, time and flood-arrival limits.')}</p>{routes.map((item, index) => <button type="button" key={index} onClick={() => { setRouteIndex(index); setAlternatives(false); }} aria-pressed={route === item}><span className="evac-place-icon"><Navigation size={19}/></span><span><strong>{item.categories.filter(c => CATEGORY[c]).map(c => pick(CATEGORY[c])).join(' · ') || t('Alternatif', 'Alternative')} → {item.destination.name}</strong><small>{Math.max(1, Math.round(item.duration_s / 60))} {t('menit', 'min')} · {distance(item.distance_m)} · {t('risiko maks.', 'max risk')} {Math.round(item.max_segment_or_shelter_risk * 100)}% · {t('skor shelter', 'shelter score')} {Math.round(item.shelter_score)}</small></span><ChevronRight size={17}/></button>)}</section>}
-    {alternatives && places.length > 0 && <section className="evac-alternatives"><h3>{t('Tempat di sekitarmu', 'Places near you')}</h3><p>{t('Hanya tempat terverifikasi yang direkomendasikan. Tempat lain bisa kamu pilih sendiri; kondisinya belum dikonfirmasi.', 'Only verified places are recommended. You can choose others yourself; their conditions are not confirmed.')}</p>{places.map(place => <button type="button" key={place.id} disabled={!choosable(place)} onClick={() => select(place.id)} aria-pressed={route?.destination.id === place.id}><span className="evac-place-icon"><MapPin size={19}/></span><span><strong>{placeLabel(place)}</strong><small>{placeType(place)} · {placeNote(place)}</small></span><ChevronRight size={17}/></button>)}</section>}
-    {data && <details className="evac-about"><summary>{t('Tentang tujuan dan rute ini', 'About this destination and route')}</summary><p>{t('Tempat hanya direkomendasikan jika terverifikasi resmi, buka, aman secara struktur, cukup tinggi dari perkiraan air, berkapasitas untuk rombonganmu, dan datanya masih baru. Data yang tidak diketahui tidak pernah dianggap aman.', 'A place is recommended only if it is verified as officially designated, open, structurally safe, high enough above forecast water, has room for your group, and its data is fresh. Unknown information is never treated as safe.')}</p><p>{t('Rute memakai jarak jalan sebenarnya, menghindari ruas yang tergenang, ditutup, atau belum terverifikasi, dan harus selesai sebelum perkiraan banjir tiba. Pilihan terbaik menggabungkan risiko rute dan skor shelter. Prediksi banjir AIR bersifat per wilayah dan tidak dipakai sebagai waktu banjir per jalan.', 'Routes use actual road distance, avoid flooded, closed or unverified roads, and must finish before flooding is expected. The best option combines route risk and shelter score. AIR’s flood forecast is area-level and is not used as street-level flood timing.')}</p><a href={data.source_url} target="_blank" rel="noreferrer">{t('Lihat sumber lokasi', 'View destination source')}<ExternalLink size={12}/></a></details>}
+    {!selectedPlace && alternatives && places.length > 0 && <section className="evac-alternatives"><h3>{t('Tempat di sekitarmu', 'Places near you')}</h3><p>{t('Hanya tempat terverifikasi yang direkomendasikan. Tempat lain bisa kamu pilih sendiri; kondisinya belum dikonfirmasi.', 'Only verified places are recommended. You can choose others yourself; their conditions are not confirmed.')}</p>{places.map(place => <button type="button" key={place.id} disabled={!choosable(place)} onClick={() => select(place.id)} aria-pressed={route?.destination.id === place.id}><span className="evac-place-icon"><MapPin size={19}/></span><span><strong>{placeLabel(place)}</strong><small>{placeType(place)} · {placeNote(place)}</small></span><ChevronRight size={17}/></button>)}</section>}
   </div>;
 }

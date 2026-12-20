@@ -1,0 +1,5 @@
+.air-brand { min-width:0; }
+.air-brand .app-logo { display:block; width:clamp(96px,28vw,112px); max-width:100%; height:auto; flex-shrink:0; }
+.welcome-brand { width:100%; }
+.welcome-brand .app-logo { display:block; width:clamp(160px,44vw,180px); max-width:100%; height:auto; }
+.app-logo { overflow:hidden; border-radius:10px; }

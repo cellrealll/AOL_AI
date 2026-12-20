@@ -1,0 +1,49 @@
+/* Keep the live sky palette in both app themes. Text sits above every effect. */
+.app-shell .home-weather[data-weather][data-night] {
+  background: var(--weather-sky, linear-gradient(125deg,#83c4ff,#5ca5fa 70%,#5196ef));
+  border-color: #ffffff40;
+  transition: background .6s ease;
+}
+.home-weather[data-weather="clear"] { --weather-sky: linear-gradient(125deg,#d29a48,#d8a856 45%,#a66e3c); }
+.home-weather[data-weather="cloudy"] { --weather-sky: linear-gradient(130deg,#8295a8,#657b91 60%,#526c83); }
+.home-weather[data-weather="light-rain"] { --weather-sky: linear-gradient(130deg,#859da7,#688590 65%,#546e80); }
+.home-weather[data-weather="rain"] { --weather-sky: linear-gradient(130deg,#647f90,#4f697e 60%,#3e526c); }
+.home-weather[data-weather="heavy-rain"] { --weather-sky: linear-gradient(130deg,#4e5c73,#35435b 60%,#29364f); }
+.home-weather[data-weather="storm"] { --weather-sky: linear-gradient(130deg,#565167,#35334f 55%,#24273e); }
+.home-weather[data-weather="fog"] { --weather-sky: linear-gradient(130deg,#8d9caa,#748795 60%,#607585); }
+.home-weather[data-weather="snow"] { --weather-sky: linear-gradient(130deg,#8a9eb5,#697f9d 60%,#526b8a); }
+.home-weather[data-night="true"][data-weather="clear"] { --weather-sky: radial-gradient(ellipse at 18% 15%,#565f8b,#2e3b60 55%,#192943); }
+.home-weather[data-night="true"][data-weather="cloudy"] { --weather-sky: linear-gradient(130deg,#4f5b73,#354159 60%,#25334a); }
+.app-shell .home-weather[data-weather]::before,
+.app-shell .home-weather[data-weather]::after { background: #e1edff12; }
+.weather-atmosphere { position:absolute; inset:0; z-index:0; overflow:hidden; border-radius:inherit; pointer-events:none; }
+.weather-sun-glow { position:absolute; width:260px; height:260px; left:-90px; top:-110px; border-radius:50%; background:radial-gradient(circle,#fff6c880,#ffeb9e25 50%,transparent 70%); }
+.home-weather[data-night="true"] .weather-sun-glow { width:130px; height:130px; left:10px; top:-55px; background:radial-gradient(circle,#e7eaff66,transparent 70%); }
+.weather-clouds { position:absolute; inset:0; opacity:.45; }
+.weather-clouds span { position:absolute; width:220px; height:80px; top:-35px; left:-50px; border-radius:50%; background:#e3ebf82b; filter:blur(12px); animation:weather-cloud-drift 18s ease-in-out infinite alternate; }
+.weather-clouds span:nth-child(2) { left:35%; top:-50px; width:260px; height:120px; animation-delay:-8s; }
+.weather-clouds span:nth-child(3) { left:65%; top:65%; width:210px; height:70px; animation-delay:-13s; }
+.home-weather[data-weather="storm"] .weather-clouds,
+.home-weather[data-weather="heavy-rain"] .weather-clouds { opacity:.8; }
+.home-weather[data-weather="fog"] .weather-clouds { opacity:1; filter:blur(10px); }
+.home-weather[data-weather="fog"] .weather-clouds span { height:140px; width:300px; }
+.weather-lightning { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.weather-bolt { fill:none; stroke:#fff3bc; stroke-width:2.2; stroke-linejoin:round; stroke-linecap:round; filter:drop-shadow(0 0 4px #e9d6ff); opacity:0; animation:weather-bolt 11s linear infinite; }
+.weather-bolt-branch { stroke-width:1; opacity:.7; }
+.weather-bolt-second { animation-delay:5.5s; }
+.weather-lightning-glow { position:absolute; inset:0; background:radial-gradient(ellipse at 60% 0%,#e4d7ff,transparent 70%); opacity:0; animation:weather-lightning-glow 11s linear infinite; }
+.weather-snow { position:absolute; inset:0; }
+.weather-snow i { position:absolute; top:-10px; width:4px; height:4px; border-radius:50%; background:#fff; opacity:.65; animation:weather-snow-fall linear infinite; }
+@keyframes weather-cloud-drift { to { transform:translate(35px,8px); } }
+/* One gradual glow and bolt per interval, with no rapid flashing. */
+@keyframes weather-bolt { 0%,3%,15%,100% { opacity:0; } 7%,10% { opacity:.8; } }
+@keyframes weather-lightning-glow { 0%,3%,17%,100% { opacity:0; } 8% { opacity:.17; } }
+@keyframes weather-snow-fall { to { transform:translate(18px,280px); } }
+@media (prefers-reduced-motion:reduce) {
+  .weather-clouds span,.weather-bolt,.weather-lightning-glow,.weather-snow i { animation:none; }
+  .weather-bolt { opacity:.35; }
+  .weather-lightning-glow { opacity:.06; }
+  .weather-snow i { top:45%; }
+  .weather-snow i:nth-child(3n) { top:70%; }
+  .weather-snow i:nth-child(3n+1) { top:20%; }
+}

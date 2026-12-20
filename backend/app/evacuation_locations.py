@@ -24,7 +24,7 @@ from pathlib import Path
 
 import requests
 
-from . import config, evacuation_feeds as feeds, navigation, sources
+from . import config, demo_shelters, evacuation_feeds as feeds, navigation, sources
 from .evacuation import policy, routing
 
 CATALOG_PATH = Path(__file__).resolve().parent.parent / 'data' / 'jakarta_evacuation_locations.json'
@@ -243,6 +243,13 @@ def recommend(lat, lon, mode='walking', party_size=1, situation=None, destinatio
     assessment, advisories = routing.assess_user(user)
     shelter_feed, road_feed = feeds.shelter_status(), feeds.road_conditions()
     zones = road_feed['zones'] if road_feed else []
+    demo = config.DEMO_SHELTERS
+    # Simulated shelters (demo only): evidence for them is merged in, real feed status is still reported as is.
+    status_feed = shelter_feed
+    if demo:
+        status_feed = {'source': (shelter_feed or {}).get('source', demo_shelters.SOURCE),
+                       'shelters': {**(shelter_feed or {}).get('shelters', {}), **demo_shelters.shelter_status(now)}}
+        zones = zones + [demo_shelters.road_zone(lat, lon, now)]
     result = {
         'origin': {'latitude': lat, 'longitude': lon}, 'mode': mode, 'party_size': party_size,
         'limits': limits | {'buffer_min': cfg.buffer_min, 'shelter_stay_min': cfg.shelter_stay_min,
@@ -260,6 +267,7 @@ def recommend(lat, lon, mode='walking', party_size=1, situation=None, destinatio
                                 'used_for_routing': False} if area_risk else 'unavailable',
         },
         'flood_aware': bool(road_feed),
+        'demo_shelters': demo,
         'notice': 'Decision support only, not a guarantee of safety. Follow official instructions; '
                   'never walk or drive through floodwater. Emergency: 112.',
     }
@@ -269,6 +277,9 @@ def recommend(lat, lon, mode='walking', party_size=1, situation=None, destinatio
 
     listing = nearby(lat, lon, stages[-1])
     places = listing['places']
+    if demo:
+        places = sorted(demo_shelters.places(lat, lon, navigation.distance_m) + places,
+                        key=lambda item: (item['distance_m'], item['id']))[:MAX_CANDIDATES]
     if destination_id and not any(place['id'] == destination_id for place in places):
         return None
     result |= {key: listing.get(key) for key in ('source', 'source_url', 'retrieved_at', 'coverage')}
@@ -277,7 +288,7 @@ def recommend(lat, lon, mode='walking', party_size=1, situation=None, destinatio
     # 1. Classify every candidate within the largest permitted radius.
     records, assessments = {}, {}
     for place in places:
-        records[place['id']] = feeds.shelter_record(place, shelter_feed)
+        records[place['id']] = feeds.shelter_record(place, status_feed)
         assessments[place['id']], _ = routing.assess_shelter(records[place['id']], now, cfg, user, network)
 
     # 2. Actual road-network distance / time against the mode's limits.
@@ -323,6 +334,12 @@ def recommend(lat, lon, mode='walking', party_size=1, situation=None, destinatio
     result['route'] = routes[0] if routes else None
 
     if destination_id:
+        if destination_id not in {r['destination']['id'] for r in routes}:
+            # A verified place outside the top-ranked options: search routes to it alone.
+            chosen = next((p for p in enriched if p['id'] == destination_id and p['verified']
+                           and p['within_limits'] is not False), None)
+            if chosen:
+                routes = _route_verified(lat, lon, [chosen], records, zones, cfg, user, mode, now, failures)['routes']
         return result | _selected(lat, lon, destination_id, enriched, routes, zones, limits, mode, network, failures)
 
     if routes:
@@ -353,13 +370,18 @@ def _route_verified(lat, lon, verified, records, zones, cfg, user, mode, now, fa
     snapshot, step_index = feeds.build_snapshot(lat, lon, routes_by_place, records, zones,
                                                 routing.NETWORK_MODE[mode], _time_factor(mode))
     plan_result = routing.plan(snapshot, 'origin', user=user, cfg=cfg, now=now, mode=mode)
-    out = []
+    out, seen = [], set()
     for r in plan_result['routes']:
         place = by_id[r['shelter_id'].removeprefix('shelter:')]
         steps = [step_index[edge_id] for edge_id in r['edge_ids']]
         coordinates = []
         for step in steps:
             coordinates += step['geometry'] if not coordinates else step['geometry'][1:]
+        # Overlapping OSRM routes give parallel edges: the same road path can come back more than once.
+        key = (place['id'], round(r['distance_m']), round(r['eta_min'], 1))
+        if key in seen:
+            continue
+        seen.add(key)
         out.append({
             'destination': place, 'origin': {'latitude': lat, 'longitude': lon},
             'geometry': {'type': 'LineString', 'coordinates': coordinates},

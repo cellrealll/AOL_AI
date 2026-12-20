@@ -1,8 +1,8 @@
 /* Soft skies, pillowy surfaces, and a little weather companion. */
 :root{color:#233f68;--primary:#488fff;--secondary:#7087a5;--border:#e4eefb}
 body{background:radial-gradient(ellipse at 15% 10%,#fff9 0,transparent 45%),radial-gradient(ellipse at 90% 90%,#9dc7ff80,transparent 50%),#daeaff}
-.app-shell{border:7px solid #ffffffd9;border-radius:42px;background:linear-gradient(165deg,#e5f2ff,#f3f8ff 65%,#eaf3ff);box-shadow:0 26px 80px #4775b52b,0 6px 16px #7096c71c}
-.main-shell{position:relative;z-index:2;background:radial-gradient(ellipse at 85% 0%,#c8e4ff77,transparent 50%)}
+.app-shell{border:7px solid #ffffffd9;border-radius:42px;background:radial-gradient(ellipse at 85% 0%,#c8e4ff77,transparent 50%),linear-gradient(165deg,#e5f2ff,#f3f8ff 65%,#eaf3ff);box-shadow:0 26px 80px #4775b52b,0 6px 16px #7096c71c}
+.main-shell{position:relative;z-index:2;background:transparent}
 .phone-status{height:30px}.topbar{padding:10px 19px 13px;min-height:64px}
 main{padding:4px 19px 24px}.air-brand{font-size:24px;letter-spacing:1px}.air-brand small{font-size:9px;letter-spacing:0}.air-brand-mark{width:40px;height:38px}
 .icon-button{background:#ffffffbd;box-shadow:0 3px 9px #4d7cb308;border:1px solid #fff}.avatar{background:linear-gradient(145deg,#b5dcff,#619fff);box-shadow:0 3px 10px #699bdd25}

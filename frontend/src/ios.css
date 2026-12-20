@@ -1,27 +1,21 @@
 /* Shared iPhone status bar; remaining iOS styling belongs to routing only. */
-.app-shell[data-page="map"] { background: linear-gradient(160deg,#e5efff 0%,#f2f6fc 47%,#edf3fb 100%); font-family: -apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif; }
+.app-shell[data-page="map"] { background: linear-gradient(160deg,#e5efff 0%,#f2f6fc 47%,#edf3fb 100%); }
+.evacuation-screen { font-family: -apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif; }
 .app-shell[data-page="map"] .main-shell { background: none; }
-.app-shell .phone-status { position: relative; flex: 0 0 46px; z-index: 40; height: 46px; padding: 17px 23px 8px; font-size: 14px; font-weight: 650; background: #e6effbef; backdrop-filter: blur(18px); }
+.app-shell .phone-status { position: relative; flex: 0 0 46px; z-index: 40; height: 46px; padding: 17px 23px 8px; font-size: 14px; font-weight: 650; background: transparent; }
 .app-shell .phone-island { position: absolute; width: 44%; max-width: 170px; height: 34px; border-radius: 0 0 20px 20px; background: #08090b; left: 50%; top: 0; transform: translateX(-50%); }
 .app-shell .phone-island:after { content: ''; position: absolute; right: 24px; top: 12px; width: 9px; height: 9px; background: #344c68; border: 2px solid #1a2739; border-radius: 50%; }
-.app-shell[data-page="map"] .topbar { padding: 10px 19px 13px; min-height: 59px; }
-.app-shell[data-page="map"] .topbar>h1 { font-size: 17px; font-weight: 650; letter-spacing: -.4px; }
-.app-shell[data-page="map"] .icon-button { background: #ffffffa6; }
-.app-shell[data-page="map"] .mobile-bottom-nav { position: relative; background: #f9fcffe8; backdrop-filter: blur(24px); border-top: 1px solid #fff; padding: 10px 10px 8px; box-shadow: 0 -4px 24px #52759d07; }
-.app-shell[data-page="map"] .mobile-bottom-nav>button { color: #8a9aaf; font-size: 9px; font-weight: 500; gap: 4px; min-height: 38px; }
-.app-shell[data-page="map"] .mobile-bottom-nav>button.active { color: #5288df; }
-.app-shell[data-page="map"] .mobile-bottom-nav>button.active svg { fill: #dbe9ff; stroke-width: 2; }
 .app-shell[data-page="map"] main { padding: 0 15px 12px; }
 .app-shell[data-page="map"] main>footer { display: none; }
 .app-shell[data-page="map"] main>.location-select { display: none; }
 .app-shell[data-page="map"][data-theme="dark"] { background: #111e30; }
-.app-shell[data-theme="dark"] .phone-status { background: #142239eb; color: #dce8f8; }
-.app-shell[data-page="map"][data-theme="dark"] .mobile-bottom-nav { background: #142239eb; border-color: #24374f; }
+.app-shell[data-theme="dark"] .phone-status { background: #101d33; color: #dce8f8; }
 @media(max-width:355px) { .evac-heading h2 { font-size: 21px; } .evac-trip-stats { gap: 9px; } }
-@media(display-mode:standalone) { .app-shell[data-page="map"] .topbar { padding-top: max(10px,env(safe-area-inset-top)); } }
 
-/* Keep the status clock consistent with the original non-routing typography. */
-.app-shell .phone-status>span { font-size: 14px; font-weight: 650; letter-spacing: -.3px; }
+/* Use Apple's native system typeface for the iPhone status clock. */
+.app-shell .phone-status>span { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, 'Segoe UI', sans-serif; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: -.3px; }
+.phone-status .iphone-status-icons { display: block; width: 72px; height: 14px; flex-shrink: 0; }
+.app-shell[data-theme="dark"] .iphone-status-icons { filter: brightness(0) invert(1); }
 
 /* One device frame and fixed system controls for every app page. */
 #root { padding: 16px; }
@@ -31,6 +25,8 @@
 .app-shell .topbar { min-height: 64px; }
 .app-shell .phone-island:before { content: ''; position: absolute; width: 49px; height: 5px; border-radius: 8px; background: #191b1f; box-shadow: inset 0 1px 2px #000; top: 14px; left: 50%; transform: translateX(-65%); }
 .app-shell .mobile-bottom-nav { padding-bottom: 8px; }
+.app-shell .mobile-bottom-nav>button { font-size: 11px; font-weight: 650; }
+.app-shell .mobile-bottom-nav>button>span { font-size: 11px; font-weight: 600; }
 .app-shell .phone-home-indicator { display: flex; align-items: center; justify-content: center; flex: 0 0 25px; width: 100%; min-height: 25px; padding: 6px 0 9px; border: 0; border-radius: 0; background: #f9fcff; z-index: 30; }
 .app-shell .phone-home-indicator>span { display: block; width: 116px; height: 4px; border-radius: 5px; background: #15181e; }
 .app-shell[data-theme="dark"] .phone-home-indicator { background: #142239; }

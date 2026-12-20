@@ -59,3 +59,13 @@ the oldest observation and the earliest expiry or flood arrival are used.
 Evidence older than 15 minutes (`max_age_min`) is treated as unknown. Limits,
 radius stages and score weights live in `air_routing/policy.py` and
 `air_routing/routing.py` (`Config`).
+
+## Demo shelters (simulated)
+
+No real shelter has a live verified status feed yet, so `AIR_DEMO_SHELTERS`
+(on by default; set `AIR_DEMO_SHELTERS=0` to disable) adds two **dummy**
+shelters a few hundred metres from the user: *Gedung Serbaguna Siaga Banjir
+(Demo)* and *GOR Evakuasi Terpadu (Demo)* (ids `demo/1`, `demo/2`). They come
+with fresh, fully evidenced status and a dry road zone around the user, so the
+verified routing pipeline runs end to end. They are fake, labelled as such, and
+must be disabled before any real use. See `backend/app/demo_shelters.py`.
