@@ -46,9 +46,23 @@
 .water-level-editor p { margin:0; padding:0 12px 12px; color:#8293ac; font-size:10px; line-height:1.6; }
 .water-level-editor fieldset { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; min-width:0; padding:0 12px 12px; margin:0; border:0; }
 .water-level-editor label { display:flex; min-width:0; flex-direction:column; gap:5px; color:#6d819c; font-size:10px; }
+<<<<<<< HEAD
 .water-level-editor label>div { display:flex; min-width:0; align-items:center; padding-right:9px; border:1px solid #d8e4f3; border-radius:9px; background:#fff; }
 .water-level-editor input[type="number"] { width:100%; min-width:0; min-height:42px; padding:9px; margin:0; border:0; border-radius:9px; background:transparent; box-shadow:none; color:#3e608b; }
 .water-level-editor label>div>span { color:#8b9bb0; font-size:10px; }
+=======
+.water-level-editor label>div { display:flex; min-width:0; align-items:center; padding-right:4px; border:1px solid #d8e4f3; border-radius:9px; background:#fff; }
+.water-level-editor input[type="number"] { width:100%; min-width:0; min-height:42px; padding:9px 4px 9px 9px; margin:0; border:0; border-radius:9px; background:transparent; box-shadow:none; color:#3e608b; appearance:textfield; -moz-appearance:textfield; }
+.water-level-editor input[type="number"]::-webkit-inner-spin-button,
+.water-level-editor input[type="number"]::-webkit-outer-spin-button { margin:0; appearance:none; -webkit-appearance:none; }
+.water-level-editor label>div>span { color:#8b9bb0; font-size:10px; }
+.water-level-editor .water-level-stepper { display:grid; align-self:stretch; flex:0 0 18px; grid-template-rows:1fr 1fr; margin-left:3px; }
+.water-level-editor .water-level-stepper button { display:grid; width:18px; min-height:0; padding:0; place-items:center; border:0; background:transparent; color:#668eb9; cursor:pointer; line-height:1; }
+.water-level-editor .water-level-stepper button:first-child { align-items:end; padding-bottom:1px; }
+.water-level-editor .water-level-stepper button:last-child { align-items:start; padding-top:1px; }
+.water-level-editor .water-level-stepper button:hover:not(:disabled) { color:#367fd8; }
+.water-level-editor .water-level-stepper button:disabled { opacity:.3; cursor:not-allowed; }
+>>>>>>> 5e1a142 (Initial AIR project commit)
 .water-level-card .primary-button { width:100%; justify-content:center; }
 .water-level-error { margin:10px 0; color:#b56461; font-size:11px; line-height:1.55; }
 .water-level-notes { margin-top:12px; color:#8394ac; font-size:10px; line-height:1.6; }
@@ -65,3 +79,7 @@
 .app-shell[data-theme="dark"] .water-level-editor { background:#172b44; border-color:#34506d; }
 .app-shell[data-theme="dark"] .water-level-editor label>div { background:#102239; border-color:#34506d; }
 .app-shell[data-theme="dark"] .water-level-editor input[type="number"] { background:transparent; color:#e4efff; }
+<<<<<<< HEAD
+=======
+.app-shell[data-theme="dark"] .water-level-editor .water-level-stepper button { color:#91b9e8; }
+>>>>>>> 5e1a142 (Initial AIR project commit)

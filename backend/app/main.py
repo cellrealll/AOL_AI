@@ -15,7 +15,11 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
+<<<<<<< HEAD
 from . import config, evacuation, evacuation_locations, navigation, provider_auth, sources
+=======
+from . import config, demo_accounts, evacuation, evacuation_locations, navigation, provider_auth, sources
+>>>>>>> 5e1a142 (Initial AIR project commit)
 from .forecast import OutsideCoverage, build_forecast
 from .model_registry import ModelRegistry
 from .water_level import predict_water_level
@@ -30,6 +34,30 @@ class ProviderCredentialRequest(BaseModel):
     name: str | None = Field(None, max_length=120)
 
 
+<<<<<<< HEAD
+=======
+class DemoAccountRequest(BaseModel):
+    name: str = Field(..., min_length=1, max_length=120)
+    email: str = Field(..., min_length=3, max_length=254)
+    phone: str = Field(..., min_length=10, max_length=20)
+    salt: str = Field(..., min_length=32, max_length=32)
+    passwordHash: str = Field(..., min_length=64, max_length=64)
+
+
+class DemoIdentifierRequest(BaseModel):
+    identifier: str = Field(..., min_length=3, max_length=254)
+
+
+class DemoLoginRequest(DemoIdentifierRequest):
+    passwordHash: str = Field(..., min_length=64, max_length=64)
+
+
+class DemoPasswordUpdateRequest(DemoIdentifierRequest):
+    salt: str = Field(..., min_length=32, max_length=32)
+    passwordHash: str = Field(..., min_length=64, max_length=64)
+
+
+>>>>>>> 5e1a142 (Initial AIR project commit)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.models = ModelRegistry().load()
@@ -102,6 +130,37 @@ def provider_sign_in(provider: Literal["google", "apple"], body: ProviderCredent
     return {"user": user}
 
 
+<<<<<<< HEAD
+=======
+@app.post("/api/auth/demo/register")
+def demo_register(body: DemoAccountRequest):
+    demo_accounts.register(body.model_dump())
+    return {"ok": True}
+
+
+@app.post("/api/auth/demo/challenge")
+def demo_challenge(body: DemoIdentifierRequest):
+    account = demo_accounts.find(body.identifier)
+    if account is None:
+        raise HTTPException(status_code=404, detail="Account not found.")
+    return {"salt": account["salt"]}
+
+
+@app.post("/api/auth/demo/login")
+def demo_login(body: DemoLoginRequest):
+    account = demo_accounts.find(body.identifier)
+    if account is None or account["passwordHash"].lower() != body.passwordHash.lower():
+        raise HTTPException(status_code=401, detail="Invalid identifier or password.")
+    return {"ok": True, "user": {"name": account.get("name"), "email": account["email"], "phone": account["phone"]}}
+
+
+@app.post("/api/auth/demo/password")
+def demo_password_update(body: DemoPasswordUpdateRequest):
+    demo_accounts.update_password(body.identifier, body.salt, body.passwordHash)
+    return {"ok": True}
+
+
+>>>>>>> 5e1a142 (Initial AIR project commit)
 @app.get("/api/models")
 def list_models(request: Request):
     models = _models(request)
