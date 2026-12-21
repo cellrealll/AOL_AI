@@ -372,6 +372,7 @@ function App() {
     const savedAccount = localStorage.getItem(demoAccountStorageKey) || localStorage.getItem('air-provider-account');
     return savedAccount && localStorage.getItem('air-demo-session') === 'true' ? 'dashboard' : 'auth-choice';
   });
+  const [pageHistory, setPageHistory] = useState([]);
   const [profileDetails, setProfileDetails] = useState(getStoredProfileDetails);
   const [profilePhoto, setProfilePhoto] = useState(() => localStorage.getItem('air-profile-photo') || '');
   const [profilePhotoDraft, setProfilePhotoDraft] = useState('');
@@ -580,7 +581,23 @@ function App() {
   const allNotificationsRead = notificationItems.every(item => readNotifications[item.id]);
   const completedKitItemCount = emergencyKitItems.filter(item => checkedKitItems[item.id]).length;
   const allKitItemsReady = completedKitItemCount === emergencyKitItems.length;
-  const navigate = (id) => { setPage(id); document.querySelector('.main-shell')?.scrollTo({ top: 0, behavior: 'instant' }); };
+  const navigate = (id) => {
+    if (id === page) return;
+    const authPages = ['welcome', 'auth-choice', 'login', 'register'];
+    setPageHistory(current => id === 'dashboard' || authPages.includes(id) || authPages.includes(page)
+      ? [] : [...current, page]);
+    setPage(id);
+    document.querySelector('.main-shell')?.scrollTo({ top: 0, behavior: 'instant' });
+  };
+  const goBack = () => {
+    if (modal) {
+      setModal(modal === 'profile-change-password' ? 'update-profile' : null);
+      return;
+    }
+    setPage(pageHistory.at(-1) || 'dashboard');
+    setPageHistory(current => current.slice(0, -1));
+    document.querySelector('.main-shell')?.scrollTo({ top: 0, behavior: 'instant' });
+  };
   const notify = (message) => { setToastError(false); setToast(message); window.setTimeout(() => setToast(''), 3500); };
   const handleProfilePhotoChange = async (event) => {
     const file = event.currentTarget.files?.[0];
@@ -684,6 +701,7 @@ function App() {
     notify('Profile updated');
   };
   const signOut = () => {
+    setPageHistory([]);
     setModal(null);
     ++locationRequest.current;
     setCurrentCoordinates(null);
@@ -932,7 +950,7 @@ function App() {
     <div className="phone-status" aria-hidden="true"><span>{new Date(clockNow).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span><i className="phone-island"/><div><svg className="iphone-status-icons" width="72" height="14" viewBox="150 178 407 74" focusable="false"><image href={iphoneStatusIcons} width="736" height="414"/></svg></div></div>
     <div className="main-shell">
       {page !== 'welcome' && <header className="topbar">
-        {['auth-choice', 'login', 'register'].includes(page) && <button className="icon-button auth-topbar-back" type="button" onClick={() => navigate(page === 'auth-choice' ? 'welcome' : 'auth-choice')} aria-label={isIndonesian ? 'Kembali' : 'Back'}><span className="arrow-cue"><ChevronLeft size={23}/></span></button>}{page === 'dashboard' ? <a className="air-brand" href="#" onClick={e => {e.preventDefault(); navigate('dashboard');}}><AppLogo theme={activeTheme}/></a> : ['auth-choice', 'login', 'register'].includes(page) ? <div className="air-brand"><AppLogo theme={activeTheme}/></div> : <><button className="icon-button back-button" onClick={() => navigate('dashboard')} aria-label="Back to Home"><span className="arrow-cue"><ChevronLeft size={22}/></span></button><h1>{pageNames[page]}</h1></>}
+        {['auth-choice', 'login', 'register'].includes(page) && <button className="icon-button auth-topbar-back" type="button" onClick={() => navigate(page === 'auth-choice' ? 'welcome' : 'auth-choice')} aria-label={isIndonesian ? 'Kembali' : 'Back'}><span className="arrow-cue"><ChevronLeft size={23}/></span></button>}{page === 'dashboard' ? <a className="air-brand" href="#" onClick={e => {e.preventDefault(); navigate('dashboard');}}><AppLogo theme={activeTheme}/></a> : ['auth-choice', 'login', 'register'].includes(page) ? <div className="air-brand"><AppLogo theme={activeTheme}/></div> : <><button className="icon-button back-button" onClick={goBack} aria-label={isIndonesian ? 'Kembali' : 'Back'}><span className="arrow-cue"><ChevronLeft size={22}/></span></button><h1>{pageNames[page]}</h1></>}
         {!['auth-choice', 'login', 'register'].includes(page) && <div className="header-actions">
           {page !== 'alerts' && <button className="icon-button header-action" onClick={() => navigate('alerts')} aria-label="Notifications"><Bell size={21}/></button>}
           {page !== 'profile' && <button className="avatar header-avatar" onClick={() => navigate('profile')} aria-label="Open profile">{profilePhoto ? <img src={profilePhoto} alt=""/> : profileInitials}</button>}
