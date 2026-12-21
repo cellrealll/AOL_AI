@@ -49,6 +49,13 @@
 .home-risk small { font-size: 9px; font-weight: 500; }
 .home-risk strong { font-size: 14px; letter-spacing: -.2px; }
 .home-risk>svg:last-child { margin-left: auto; }
+
+.notification-list-card .alert-item>span:nth-child(2) { flex: 1; min-width: 0; }
+.notification-list-card .alert-item-action { display: flex; flex: 0 0 28px; align-self: stretch; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px; margin-left: auto; }
+.notification-list-card .alert-item-action .arrow-cue { display: grid; place-items: center; width: 28px; height: 28px; }
+.notification-list-card .alert-read-check { display: block; width: 22px; height: 22px; object-fit: contain; }
+.notification-list-card .section-heading .mark-all-read { color: #43845d; }
+.notification-list-card .section-heading .mark-all-read:disabled { color: #929dad; cursor: default; }
 .home-readings { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 .home-readings .card { display: grid; grid-template-columns: 25px minmax(0,1fr); align-items: center; gap: 5px; padding: 13px 12px; border-radius: 18px; }
 .home-readings .card>svg { color: #70a6ef; }

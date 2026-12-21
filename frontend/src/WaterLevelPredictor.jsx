@@ -1,9 +1,5 @@
 import React, { useId, useState } from 'react';
-<<<<<<< HEAD
-import { ChevronDown, Droplets, TrendingUp, TrendingDown, Minus } from 'lucide-react';
-=======
 import { ChevronDown, ChevronUp, Droplets, TrendingUp, TrendingDown, Minus } from 'lucide-react';
->>>>>>> 5e1a142 (Initial AIR project commit)
 import { predictWaterLevel } from './api.js';
 import { EXAMPLE_LEVELS, validWaterLevels, waterLevelPlot } from './water-level-chart.js';
 import './water-level.css';
@@ -28,14 +24,11 @@ export default function WaterLevelPredictor({ isIndonesian = false }) {
     setReadings(current => current.map((reading, i) => i === index ? value : reading));
     setIsExample(false); setResult(null); setError(''); setSelectedHour(0);
   };
-<<<<<<< HEAD
-=======
   const stepReading = (index, amount) => {
     const current = Number(readings[index]);
     const base = Number.isFinite(current) ? current : 0;
     changeReading(index, String(Math.min(2000, Math.max(0, base + amount))));
   };
->>>>>>> 5e1a142 (Initial AIR project commit)
   const submit = async event => {
     event.preventDefault();
     if (busy) return;
@@ -83,11 +76,7 @@ export default function WaterLevelPredictor({ isIndonesian = false }) {
       <p className="water-level-help" id={`${chartId}-description`}>{t('Ketuk grafik untuk melihat tinggi air pada tiap jam. Garis putus-putus menunjukkan perkiraan, bukan pengukuran.', 'Tap the chart to see each hour. The dashed line shows a prediction, not a measurement.')}</p>
     </> : <p className="water-level-help">{t('Lengkapi tujuh pengukuran untuk menampilkan grafik.', 'Complete all seven measurements to display the chart.')}</p>}
     <form onSubmit={submit}>
-<<<<<<< HEAD
-      <details className="water-level-editor"><summary>{t('Ubah pengukuran tinggi air', 'Edit water level readings')}<ChevronDown size={16}/></summary><p>{t('Masukkan satu pengukuran per jam dari pos duga air atau pintu air. Urutkan dari yang paling lama ke paling baru, dalam cm.', 'Enter one measurement per hour from a river gauge, oldest to newest, in cm.')}</p><fieldset disabled={busy}><legend className="water-level-visually-hidden">{t('Tujuh pengukuran per jam', 'Seven hourly measurements')}</legend>{readings.map((value, index) => <label key={index}>{hourLabel(index - 6)}<div><input type="number" min="0" max="2000" step="any" value={value} onChange={event => changeReading(index, event.target.value)} inputMode="decimal" required aria-label={`${hourLabel(index - 6)} (cm)`}/><span>cm</span></div></label>)}</fieldset></details>
-=======
-      <details className="water-level-editor"><summary>{t('Ubah pengukuran tinggi air', 'Edit water level readings')}<ChevronDown size={16}/></summary><p>{t('Masukkan satu pengukuran per jam dari pos duga air atau pintu air. Urutkan dari yang paling lama ke paling baru, dalam cm.', 'Enter one measurement per hour from a river gauge, oldest to newest, in cm.')}</p><fieldset disabled={busy}><legend className="water-level-visually-hidden">{t('Tujuh pengukuran per jam', 'Seven hourly measurements')}</legend>{readings.map((value, index) => <label key={index}>{hourLabel(index - 6)}<div><input type="number" min="0" max="2000" step="1" value={value} onChange={event => changeReading(index, event.target.value)} inputMode="decimal" required aria-label={`${hourLabel(index - 6)} (cm)`}/><span>cm</span><span className="water-level-stepper" aria-label={t('Atur pengukuran', 'Adjust measurement')}><button type="button" onClick={() => stepReading(index, 1)} aria-label={t('Naikkan 1 cm', 'Increase 1 cm')} disabled={Number(value) >= 2000}><ChevronUp size={13}/></button><button type="button" onClick={() => stepReading(index, -1)} aria-label={t('Turunkan 1 cm', 'Decrease 1 cm')} disabled={Number(value) <= 0}><ChevronDown size={13}/></button></span></div></label>)}</fieldset></details>
->>>>>>> 5e1a142 (Initial AIR project commit)
+      <details className="water-level-editor"><summary>{t('Ubah pengukuran tinggi air', 'Edit water level readings')}<ChevronDown size={16}/></summary><p>{t('Masukkan satu pengukuran per jam dari pos duga air atau pintu air. Urutkan dari yang paling lama ke paling baru, dalam cm.', 'Enter one measurement per hour from a river gauge, oldest to newest, in cm.')}</p><fieldset disabled={busy}><legend className="water-level-visually-hidden">{t('Tujuh pengukuran per jam', 'Seven hourly measurements')}</legend>{readings.map((value, index) => <label key={index}>{hourLabel(index - 6)}<div><input type="number" min="0" max="2000" step="any" value={value} onChange={event => changeReading(index, event.target.value)} inputMode="decimal" required aria-label={`${hourLabel(index - 6)} (cm)`}/><span className="water-level-stepper"><button type="button" onClick={() => stepReading(index, 1)} disabled={Number(value) >= 2000} aria-label={`${t('Naikkan 1 cm', 'Increase 1 cm')} (${hourLabel(index - 6)})`}><ChevronUp size={15} strokeWidth={2.3} aria-hidden="true"/></button><button type="button" onClick={() => stepReading(index, -1)} disabled={Number(value) <= 0} aria-label={`${t('Turunkan 1 cm', 'Decrease 1 cm')} (${hourLabel(index - 6)})`}><ChevronDown size={15} strokeWidth={2.3} aria-hidden="true"/></button></span><span>cm</span></div></label>)}</fieldset></details>
       {error && <p className="water-level-error" role="alert">{error}</p>}
       <button className="primary-button" type="submit" disabled={busy}>{busy ? t('Menghitung prediksi…', 'Calculating forecast…') : result ? t('Hitung ulang prediksi', 'Update forecast') : isExample ? t('Lihat prediksi dari contoh', 'Preview example forecast') : t('Lihat prediksi 6 jam', 'Show 6-hour forecast')}</button>
     </form>
