@@ -142,7 +142,7 @@ def build_forecast(lat: float, lon: float, registry: ModelRegistry) -> dict:
     if weather.get("timezone") not in INDONESIAN_TIMEZONES:
         raise OutsideCoverage("AIR covers locations in Indonesia only.")
 
-    # --- Weather -----------------------------------------------------------------
+    # Weather
     current = weather["current"]
     now_local = pd.Timestamp(current["time"])
     today = now_local.date()
@@ -169,7 +169,7 @@ def build_forecast(lat: float, lon: float, registry: ModelRegistry) -> dict:
     if rain_now >= 0.1 and weather_now["group"] in {"clear", "cloudy"}:
         weather_now = {**risk.describe_weather(61), "code": weather_now["code"]}
 
-    # --- River discharge ------------------------------------------------------------
+    # River discharge
     recent = _daily_discharge_frame(recent_payload)
     recent["q"] = recent["q"].interpolate(limit=2, limit_direction="both")
     has_river = bool(recent["q"].notna().any())
@@ -237,7 +237,7 @@ def build_forecast(lat: float, lon: float, registry: ModelRegistry) -> dict:
     else:
         notes.append("No GloFAS river cell with data at this location; flood risk uses rainfall only.")
 
-    # --- Risk --------------------------------------------------------------------------
+    # Risk
     rain_24h = float(past_24h["precipitation"].sum())
     rain_next_3h_total = float(next_3h["precipitation"].sum())
     rain_next_24h = float(next_24h["precipitation"].sum())
@@ -264,7 +264,7 @@ def build_forecast(lat: float, lon: float, registry: ModelRegistry) -> dict:
     drivers.append(f"{rain_24h:.1f} mm rain in the past 24 h ({risk.daily_rain_category(rain_24h).lower()}); "
                    f"{rain_next_24h:.1f} mm expected in the next 24 h ({risk.daily_rain_category(rain_next_24h).lower()}).")
 
-    # --- 7-day outlook ----------------------------------------------------------------
+    # 7-day outlook
     outlook = []
     for _, row in daily[daily["date"] >= today].head(config.FORECAST_DAYS).iterrows():
         day = row["date"]
@@ -290,7 +290,7 @@ def build_forecast(lat: float, lon: float, registry: ModelRegistry) -> dict:
             "risk_index": _round(max(risk.river_index(q_day, thresholds), risk.rain_index(row["precipitation_sum"])), 0),
         })
 
-    # --- History for reports -----------------------------------------------------------
+    # History for reports
     past = frame[(frame["date"] <= today)].tail(config.RECENT_PAST_DAYS)
     history_rows = []
     for _, row in past.iterrows():

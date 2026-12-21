@@ -250,7 +250,7 @@ def navigation_directions(lat: Annotated[float, Query(ge=-90, le=90)],
     return result
 
 
-# --- Serve the built frontend (optional, single-server deployment) ---------------
+# Serve the built frontend (optional, single-server deployment)
 if config.FRONTEND_DIST.is_dir() and (config.FRONTEND_DIST / "index.html").is_file():
     if (config.FRONTEND_DIST / "assets").is_dir():
         app.mount("/assets", StaticFiles(directory=config.FRONTEND_DIST / "assets"), name="assets")

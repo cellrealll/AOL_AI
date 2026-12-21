@@ -1,4 +1,4 @@
-"""Loads the trained models from the AI folder and exposes typed predictors."""
+"""Loads the trained models from backend/models and exposes typed predictors."""
 from __future__ import annotations
 
 import json
@@ -27,7 +27,7 @@ def _load_with_xgboost_recovery(path: Path) -> Any:
     """
     try:
         return joblib.load(path)
-    except Exception as exc:  # xgboost.core.XGBoostError and friends
+    except Exception as exc:
         try:
             import xgboost as xgb
             from xgboost import core as xgb_core

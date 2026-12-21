@@ -85,7 +85,7 @@ def _key(lat: float, lon: float, digits: int = 3) -> tuple[float, float]:
     return round(lat, digits), round(lon, digits)
 
 
-# --- Open-Meteo ----------------------------------------------------------------
+# Open-Meteo
 
 def fetch_weather(lat: float, lon: float) -> dict:
     """Current conditions plus hourly/daily weather for the recent past and the next week."""
@@ -124,7 +124,7 @@ def fetch_precipitation_archive(lat: float, lon: float, start: dt.date, end: dt.
                             lambda: _get_json(config.OPEN_METEO_ARCHIVE_URL, params))
 
 
-# --- Geocoding -------------------------------------------------------------------
+# Geocoding
 
 _nominatim_lock = threading.Lock()
 _nominatim_last = 0.0

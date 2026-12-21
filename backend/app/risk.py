@@ -73,7 +73,7 @@ def river_index(discharge: float | None, thr: RiverThresholds | None) -> float:
     return float(np.interp(discharge, [0.0, thr.moderate, thr.high, thr.severe], [0.0, 40.0, 70.0, 100.0]))
 
 
-# --- Rainfall (BMKG intensity categories) -----------------------------------
+# Rainfall (BMKG intensity categories)
 
 def daily_rain_category(mm: float | None) -> str:
     """BMKG daily categories."""
@@ -128,7 +128,7 @@ def rain_index(mm_day: float | None) -> float:
     return float(np.interp(mm_day or 0.0, [0.0, 50.0, 100.0, 150.0], [0.0, 40.0, 70.0, 100.0]))
 
 
-# --- WMO weather codes --------------------------------------------------------
+# WMO weather codes
 
 _WMO = {
     0: ("Clear sky", "clear"), 1: ("Mainly clear", "clear"), 2: ("Partly cloudy", "cloudy"), 3: ("Overcast", "cloudy"),

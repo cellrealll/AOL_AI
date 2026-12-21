@@ -1,4 +1,3 @@
-/* Soft skies, pillowy surfaces, and a little weather companion. */
 :root{color:#233f68;--primary:#488fff;--secondary:#7087a5;--border:#e4eefb}
 body{background:radial-gradient(ellipse at 15% 10%,#fff9 0,transparent 45%),radial-gradient(ellipse at 90% 90%,#9dc7ff80,transparent 50%),#daeaff}
 .app-shell{border:7px solid #ffffffd9;border-radius:42px;background:radial-gradient(ellipse at 85% 0%,#c8e4ff77,transparent 50%),linear-gradient(165deg,#e5f2ff,#f3f8ff 65%,#eaf3ff);box-shadow:0 26px 80px #4775b52b,0 6px 16px #7096c71c}

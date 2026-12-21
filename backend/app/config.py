@@ -6,10 +6,10 @@ from pathlib import Path
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 PROJECT_DIR = BACKEND_DIR.parent
-AI_DIR = Path(os.environ.get("AIR_MODEL_DIR", PROJECT_DIR / "AI"))
+AI_DIR = Path(os.environ.get("AIR_MODEL_DIR", BACKEND_DIR / "models"))
 FRONTEND_DIST = Path(os.environ.get("AIR_FRONTEND_DIST", PROJECT_DIR / "frontend" / "dist"))
 
-# Model files produced in the AI folder.
+# Kept inside backend/ so they deploy with the service.
 DISCHARGE_MODEL_FILE = AI_DIR / "comparison_best_ml.joblib"       # XGBoost, selected model
 DISCHARGE_BASELINE_FILE = AI_DIR / "model_debit_eksperimen.joblib"  # Random Forest baseline
 WATER_LEVEL_MODEL_FILE = AI_DIR / "model.joblib"                    # RF, 6-hour water level
@@ -40,10 +40,10 @@ OSRM_FOOT_URL = os.environ.get("AIR_OSRM_FOOT_URL", "https://routing.openstreetm
 # When a feed is absent, that evidence is "unavailable" and is never assumed safe.
 SHELTER_STATUS_FILE = Path(os.environ.get("AIR_SHELTER_STATUS_FILE", BACKEND_DIR / "data" / "shelter_status.json"))
 ROAD_CONDITIONS_FILE = Path(os.environ.get("AIR_ROAD_CONDITIONS_FILE", BACKEND_DIR / "data" / "road_conditions.json"))
-EVACUATION_ROUTE_TTL_S = 5 * 60
+EVACUATION_ROUTE_TTL_S = 5 * 60   # recommendations expire; the app recalculates
 # Two SIMULATED verified shelters near the user, for demos (backend/app/demo_shelters.py).
-# On by default for the prototype; set AIR_DEMO_SHELTERS=0 to turn them off.
-DEMO_SHELTERS = os.environ.get("AIR_DEMO_SHELTERS", "1").strip().lower() not in ("0", "false", "no", "off")   # recommendations expire; the app recalculates
+# Off by default so public deployments never show them; set AIR_DEMO_SHELTERS=1 for demo mode.
+DEMO_SHELTERS = os.environ.get("AIR_DEMO_SHELTERS", "0").strip().lower() in ("1", "true", "yes", "on")
 
 # Indonesia bounding box (with margin), used to validate coordinates.
 INDONESIA_BOUNDS = {"lat_min": -11.5, "lat_max": 6.5, "lon_min": 94.0, "lon_max": 141.5}

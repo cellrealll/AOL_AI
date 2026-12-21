@@ -1,6 +1,6 @@
 import React from 'react';
-import logo from '../../assets/logo-v2.png';
-import darkLogo from '../../assets/logo-dark-mode.png';
+import logo from './assets/logo-v2.png';
+import darkLogo from './assets/logo-dark-mode.png';
 import './app-logo.css';
 
 export default function AppLogo({ theme = 'light' }) {

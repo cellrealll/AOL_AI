@@ -7,11 +7,11 @@
 Extract this folder, open it in VS Code, and run in PowerShell:
 
 ```powershell
-cd air_routing
+cd backend/air_routing
 python server.py
 ```
 
-If you opened the extracted `air_routing` folder directly, skip `cd air_routing`. Open http://127.0.0.1:8765 in your browser. No pip installs are needed for the demo; Python 3.10+ is recommended. The server binds only to localhost. Stop it with Ctrl+C.
+If you opened the extracted `air_routing` folder directly, skip `cd backend/air_routing`. Open http://127.0.0.1:8765 in your browser. No pip installs are needed for the demo; Python 3.10+ is recommended. The server binds only to localhost. Stop it with Ctrl+C.
 
 Try ten scenarios, threshold and buffer sliders, group size, step-free access, planning stay duration, shelter weighting, user-condition options, individual alternative paths, and the shelter assessment panel. Click Recalculate routes each time. The graph is schematic; red lines show known closures/flooding or threshold violations, not every possible reason for rejection. Full diagnostics appear below.
 
@@ -39,7 +39,7 @@ Run tests: `python -m unittest -v`.
 6. Before passing each segment, check cumulative exit time + buffer < flood-arrival deadline and data-validity deadline. Check the shelter deadline at arrival + buffer + configured planning stay duration.
 7. Return up to three joint path/shelter options, one balanced (path-only), one fastest, and one lowest maximum risk. Deduplicate identical routes; a single route may have multiple category labels.
 
-Default illustrative settings: risk threshold 0.70 (exclusive), 5-minute buffer, 15-minute evidence age, 60-minute trip limit, 30,000 expansions per objective. Risk multipliers: 1 (<20%), 2 (20–<40%), 5 (40%+). These are experimental parameters, not validated safety cutoffs.
+Default illustrative settings: risk threshold 0.70 (exclusive), 5-minute buffer, 15-minute evidence age, 30-minute trip limit, 30,000 expansions per objective. Risk multipliers: 1 (<20%), 2 (20–<40%), 5 (40%+). These are experimental parameters, not validated safety cutoffs.
 
 Balanced cost = sum(travel minutes × risk multiplier). Fastest ranks by elapsed time. Lowest risk ranks by maximum segment or shelter risk, then travel time; this is NOT the probability of encountering a flood along the entire route. The balanced cost is not physical travel time. The joint objective adds a nonnegative shelter penalty (see section 8). Risk is assumed a conservative fixed estimate covering the forecast validity window; the time-dependent constraint uses absolute flood arrival deadlines, not a full hydraulic or changing travel-time model.
 
@@ -123,12 +123,12 @@ For your current AIR model, join the edge geometry with risk-grid or area predic
 
 ## 7. Tests and next steps
 
-26 unit tests cover ranking, threshold boundary, blocked and stale roads, early flood timing, shelter capacity and forecast horizon, unverified POIs, structure, secondary hazards, flood clearance and datum, group capacity, accessibility, scoring, unknown flood timing, high-floor assessment, official stay instruction, live start checks, parallel edges and search budget. Synthetic unit tests do not validate real evacuation effectiveness. Before any public use: calibrate thresholds, evaluate forecast error and false negatives, validate coverage and timestamps, audit route accessibility, consult local emergency management, test on independent historical floods and conduct operational review.
+Unit tests cover ranking, threshold boundary, blocked and stale roads, early flood timing, shelter capacity and forecast horizon, unverified POIs, structure, secondary hazards, flood clearance and datum, group capacity, accessibility, scoring, unknown flood timing, high-floor assessment, official stay instruction, live start checks, parallel edges and search budget. Synthetic unit tests do not validate real evacuation effectiveness. Before any public use: calibrate thresholds, evaluate forecast error and false negatives, validate coverage and timestamps, audit route accessibility, consult local emergency management, test on independent historical floods and conduct operational review.
 
 Reference: https://www.weather.gov/safety/flood-during — avoid floodwater and follow official guidance.
 
 
-## 8. Shelter eligibility and scoring (new in v2)
+## 8. Shelter eligibility and scoring
 
 All mandatory checks must pass; a soft score cannot compensate for a failed check.
 
@@ -149,9 +149,9 @@ Clearance = conservative lower estimate of the *refuge floor* elevation minus co
 All fields must come from a trustworthy provider / qualified assessment. The host must ensure that the record timestamps cover all mandatory hazard, capacity, structure and operational evidence; the prototype does not authenticate sources or independently inspect buildings. An official shelter may become unusable at any time. Capacity checks are snapshots, not reservations; group size cannot be inferred.
 
 Classification:
-- UNVERIFIED_CANDIDATE: unofficial or not confirmed official. Never route here.
-- NOT_ELIGIBLE: official but an exclusion applies. Reasons are included.
-- ELIGIBLE_AT_SNAPSHOT: passed preliminary checks. Route and destination deadline still have to be checked at estimated arrival. A lack of returned route is not proof that the site is unreachable, because search output is bounded and ranked.
+- UNVERIFIED_POTENTIAL_REFUGE: evidence is missing, unverified or out of date. Never route here.
+- INELIGIBLE: trusted evidence shows a requirement is not met. Reasons are included.
+- VERIFIED_CANDIDATE: passed preliminary checks. Route and destination deadline still have to be checked at estimated arrival. A lack of returned route is not proof that the site is unreachable, because search output is bounded and ranked.
 
 The planning horizon defaults to 30 minutes in the demo ONLY. This is not a universal shelter stay recommendation; in live deployment configure an authority-approved horizon and refresh evidence as the situation changes. The same conservative hazard evidence has to cover that whole horizon. A live emergency system should integrate accessibility needs and official rescue arrangements independent of this prototype.
 

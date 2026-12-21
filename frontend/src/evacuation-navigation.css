@@ -73,7 +73,7 @@
 .app-shell[data-theme="dark"] .evac-map-waiting { background: #20354e; }
 @media (min-height: 850px) { .evac-map-shell { height: 260px; } }
 @media (prefers-reduced-motion: reduce) { .evac-spin,.evac-loading-dot { animation: none; } }
-/* Eligibility, empty state and situation controls: reuse the sheet's existing look. */
+/* Eligibility, empty state and situation controls */
 a.evac-primary,a.evac-change { text-decoration: none; }
 .evac-reasons { margin: -6px 0 14px; padding-left: 18px; color: #8794a6; font-size: 11px; line-height: 1.6; }
 .evac-situation label { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; color: #6f8196; }

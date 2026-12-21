@@ -1,4 +1,4 @@
-"""Two SIMULATED government-verified shelters for demos and presentations.
+"""Two SIMULATED government-verified shelters for demos.
 
 No real shelter currently has a live verified status feed, so the evacuation
 screen would always end in "No eligible evacuation shelter found". With
@@ -8,8 +8,8 @@ around the user, so the whole verified pipeline (classification, constrained
 routing, ranking) runs end to end.
 
 Everything here is fake and labelled as such (id prefix "demo/", "(Demo)" in
-the name, category "demo_shelter", source "SIMULASI"). Turn it off with
-AIR_DEMO_SHELTERS=0 before any real use.
+the name, category "demo_shelter", source "SIMULASI"). Demo mode is
+off unless AIR_DEMO_SHELTERS=1 is set; never enable it for real use.
 """
 from __future__ import annotations
 
@@ -21,11 +21,11 @@ SOURCE = 'SIMULASI - data dummy AIR (bukan data resmi pemerintah)'
 # (id, name, address, bearing offset north/east in metres, capacity, score inputs)
 _SHELTERS = (
     dict(id='demo/1', name='Gedung Serbaguna Siaga Banjir (Demo)',
-         address='Shelter simulasi · terverifikasi BPBD (dummy)',
+         address='Shelter simulasi · data dummy, bukan data resmi BPBD',
          north_m=260, east_m=180, capacity_total=250, capacity_remaining=140,
          risk=.04, access_quality=.9, facility_quality=.85, inclusive_access=.8, communications=.9),
     dict(id='demo/2', name='GOR Evakuasi Terpadu (Demo)',
-         address='Shelter simulasi · terverifikasi BPBD (dummy)',
+         address='Shelter simulasi · data dummy, bukan data resmi BPBD',
          north_m=-320, east_m=-290, capacity_total=600, capacity_remaining=420,
          risk=.08, access_quality=.8, facility_quality=.9, inclusive_access=.7, communications=.8),
 )

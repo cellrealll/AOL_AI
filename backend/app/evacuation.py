@@ -1,12 +1,12 @@
-"""Bridge to the repository's shared evacuation engine (no second server)."""
+"""Bridge to the repository's shared evacuation engine."""
 from datetime import datetime, timezone
 import sys
 
 from . import config
 
-# Uvicorn is launched from backend/, while air_routing is a sibling package.
-if str(config.PROJECT_DIR) not in sys.path:
-    sys.path.insert(0, str(config.PROJECT_DIR))
+# air_routing sits next to app/; make it importable whatever the working directory is.
+if str(config.BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(config.BACKEND_DIR))
 
 from air_routing import policy, routing  # noqa: F401  (re-exported for the live pipeline)
 from air_routing.demo_data import snapshot

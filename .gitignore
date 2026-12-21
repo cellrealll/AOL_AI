@@ -10,7 +10,4 @@ __pycache__/
 .venv/
 .pytest_cache/
 .cache/
-<<<<<<< HEAD
-=======
 backend/data/demo_accounts.json
->>>>>>> 5e1a142 (Initial AIR project commit)

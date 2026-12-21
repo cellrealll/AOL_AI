@@ -114,7 +114,7 @@ def _road_table(lat, lon, places, mode):
     return distances, durations
 
 
-# --- Terrain ---------------------------------------------------------------
+# Terrain
 _elevation_cache = {}
 _elevation_lock = threading.Lock()
 
@@ -169,7 +169,7 @@ def _sample(coordinates, count=20):
     return points
 
 
-# --- Terrain ranking for user-selected, unverified destinations -------------
+# Terrain ranking for user-selected, unverified destinations
 # Used only to pick among OSRM alternatives when the user chooses an unverified
 # place themselves. Penalties are in minutes of driving time, so "cost" reads as "how many minutes
 # longer would I accept to avoid this". Illustrative, uncalibrated weights.

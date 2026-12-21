@@ -86,7 +86,7 @@
 .home-page footer { margin-top: 22px; }
 @media(max-width:355px) { .home-page { padding-left: 14px; padding-right: 14px; } .home-page .home-greeting h1 { font-size: 17px; } .home-weather { padding: 14px; } .home-temperature>strong { font-size: 50px; } .home-temperature h2 { font-size: 16px; } .home-readings .card { padding: 11px 10px; } .home-readings strong { font-size: 18px; } .home-readings p { font-size: 7px; } }
 
-/* Automatic night palette: deep navy surfaces with soft, readable text. */
+/* Dark theme */
 .app-shell[data-theme="dark"]{--primary:#79aaff;--primary-dark:#a9caff;--secondary:#a2b6d2;--border:#2a3d5a;--text:#e4ecf8;color:#e4ecf8;background:linear-gradient(160deg,#0c192d,#101f37 55%,#0b1729);border-color:#1c2c43;box-shadow:0 25px 75px #02081490}
 .app-shell[data-theme="dark"] .main-shell{background:radial-gradient(ellipse at 85% 0%,#22395a55,transparent 55%);color:#e4ecf8}
 .app-shell[data-theme="dark"] .phone-status,.app-shell[data-theme="dark"] .topbar,.app-shell[data-theme="dark"] .mobile-bottom-nav{background:#101d33;color:#dce8f8;border-color:#263854}
@@ -122,7 +122,7 @@
 .app-shell[data-theme="dark"] .discharge-chart .chart-times>button:hover{color:#c4dcff;background:#203653}
 .app-shell[data-theme="dark"] .discharge-chart .chart-times>button[aria-pressed="true"]{color:#b9d8ff;background:#294663}
 
-/* Dark-mode readability: keep secondary text soft, while important labels stay crisp and prominent. */
+/* Dark theme text contrast */
 .app-shell[data-theme="dark"] .main-shell :is(h1,h2,h3,strong){color:#f4f7fc}
 .app-shell[data-theme="dark"] .main-shell :is(button,a){font-weight:650}
 .app-shell[data-theme="dark"] .main-shell :is(p,small,.muted){color:#c1cee0}
@@ -355,7 +355,6 @@
 
 .profile-remove-action{color:#c65d62}.profile-crop-preview{width:190px;height:190px;margin:18px auto 22px;overflow:hidden;border:4px solid #fff;border-radius:50%;background:#e8f2ff;box-shadow:0 4px 18px #294a7025}.profile-crop-preview{touch-action:none;cursor:grab}.profile-crop-preview:active{cursor:grabbing}.profile-crop-preview img{width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none;transition:none;will-change:transform}.profile-crop-hint{margin:-12px 0 18px;text-align:center;color:#7188a3;font-size:10px}.app-shell[data-theme="dark"] .profile-crop-hint{color:#a9bfdc}.profile-crop-control{display:flex;flex-direction:column;gap:8px;margin:14px 0;color:var(--text);font-size:11px;font-weight:650}.profile-crop-control input[type="range"]{width:100%;height:22px;margin:0;padding:0;border:0;background:transparent;accent-color:#4f8fff;box-shadow:none}.app-shell[data-theme="dark"] .profile-crop-preview{border-color:#263d5d;background:#102039}.app-shell[data-theme="dark"] .profile-remove-action{color:#ff9c9c}
 
-/* Quick actions: hover / focus feedback */
 .quick-actions>button{cursor:pointer;transition:color .2s ease}
 .quick-actions>button:nth-child(1){--quick-color:#4e91ef;--quick-hover:#d4e7ff;--quick-dark-hover:#203a5e;--quick-shadow:#5787bf2e}
 .quick-actions>button:nth-child(2){--quick-color:#6f9bd6;--quick-hover:#dbe3ff;--quick-dark-hover:#2b3556;--quick-shadow:#6f82c52e}
